@@ -1,0 +1,139 @@
+[
+  {
+    "clientId": "client_001",
+    "totalValue": 1800000,
+    "dayChange": 15000,
+    "dayChangePercent": 0.84,
+    "lastUpdated": "2025-01-02T18:30:00.000Z",
+    "investments": [
+      {
+        "id": "inv_001",
+        "name": "HDFC Top 100 Fund",
+        "category": "Large Cap Equity",
+        "value": 450000,
+        "units": 6250.5,
+        "dayChange": 4500,
+        "totalReturns": 45000,
+        "purchaseDate": "2023-06-15T00:00:00.000Z"
+      },
+      {
+        "id": "inv_002",
+        "name": "ICICI Prudential Value Discovery Fund",
+        "category": "Mid Cap Equity",
+        "value": 320000,
+        "units": 4200.8,
+        "dayChange": 3200,
+        "totalReturns": 32000,
+        "purchaseDate": "2023-08-20T00:00:00.000Z"
+      },
+      {
+        "id": "inv_003",
+        "name": "SBI Corporate Bond Fund",
+        "category": "Debt",
+        "value": 250000,
+        "units": 8150.2,
+        "dayChange": 800,
+        "totalReturns": 18500,
+        "purchaseDate": "2023-05-10T00:00:00.000Z"
+      },
+      {
+        "id": "inv_004",
+        "name": "LIC Jeevan Anand",
+        "category": "Insurance",
+        "value": 780000,
+        "units": 1.0,
+        "dayChange": 6500,
+        "totalReturns": 65000,
+        "purchaseDate": "2022-12-01T00:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "clientId": "client_002",
+    "totalValue": 850000,
+    "dayChange": 8500,
+    "dayChangePercent": 1.01,
+    "lastUpdated": "2025-01-02T18:30:00.000Z",
+    "investments": [
+      {
+        "id": "inv_005",
+        "name": "Axis Small Cap Fund",
+        "category": "Small Cap Equity",
+        "value": 300000,
+        "units": 2800.5,
+        "dayChange": 3500,
+        "totalReturns": 42000,
+        "purchaseDate": "2023-09-01T00:00:00.000Z"
+      },
+      {
+        "id": "inv_006",
+        "name": "Mirae Asset Emerging Bluechip Fund",
+        "category": "Large & Mid Cap Equity",
+        "value": 350000,
+        "units": 3850.2,
+        "dayChange": 3200,
+        "totalReturns": 38500,
+        "purchaseDate": "2023-07-15T00:00:00.000Z"
+      },
+      {
+        "id": "inv_007",
+        "name": "HDFC Life Click 2 Protect",
+        "category": "Term Insurance",
+        "value": 200000,
+        "units": 1.0,
+        "dayChange": 1800,
+        "totalReturns": 15000,
+        "purchaseDate": "2023-10-20T00:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "clientId": "client_003",
+    "totalValue": 3200000,
+    "dayChange": 18000,
+    "dayChangePercent": 0.57,
+    "lastUpdated": "2025-01-02T18:30:00.000Z",
+    "investments": [
+      {
+        "id": "inv_008",
+        "name": "SBI Blue Chip Fund",
+        "category": "Large Cap Equity",
+        "value": 800000,
+        "units": 12500.5,
+        "dayChange": 6000,
+        "totalReturns": 95000,
+        "purchaseDate": "2022-05-10T00:00:00.000Z"
+      },
+      {
+        "id": "inv_009",
+        "name": "HDFC Balanced Advantage Fund",
+        "category": "Hybrid",
+        "value": 650000,
+        "units": 18200.8,
+        "dayChange": 4500,
+        "totalReturns": 78000,
+        "purchaseDate": "2022-08-15T00:00:00.000Z"
+      },
+      {
+        "id": "inv_010",
+        "name": "ICICI Pru Banking & PSU Debt Fund",
+        "category": "Debt",
+        "value": 550000,
+        "units": 15850.2,
+        "dayChange": 2200,
+        "totalReturns": 38500,
+        "purchaseDate": "2022-03-20T00:00:00.000Z"
+      },
+      {
+        "id": "inv_011",
+        "name": "LIC New Money Back Plan",
+        "category": "Insurance",
+        "value": 1200000,
+        "units": 1.0,
+        "dayChange": 5300,
+        "totalReturns": 142000,
+        "purchaseDate": "2021-11-01T00:00:00.000Z"
+      }
+    ]
+  }
+]

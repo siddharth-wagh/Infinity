@@ -1,0 +1,290 @@
+[
+  {
+    "id": "client_001",
+    "name": "Rajesh Kumar",
+    "age": 45,
+    "riskProfile": "Conservative",
+    "netWorthHistory": [
+      {"date": "2023-01", "value": 2500000},
+      {"date": "2023-02", "value": 2520000},
+      {"date": "2023-03", "value": 2545000},
+      {"date": "2023-04", "value": 2560000},
+      {"date": "2023-05", "value": 2580000},
+      {"date": "2023-06", "value": 2600000},
+      {"date": "2023-07", "value": 2625000},
+      {"date": "2023-08", "value": 2650000},
+      {"date": "2023-09", "value": 2670000},
+      {"date": "2023-10", "value": 2695000},
+      {"date": "2023-11", "value": 2720000},
+      {"date": "2023-12", "value": 2750000}
+    ],
+    "events": [
+      {
+        "id": "evt_001",
+        "date": "2023-06-15",
+        "type": "birthday",
+        "description": "45th birthday - consider retirement planning"
+      },
+      {
+        "id": "evt_002",
+        "date": "2023-08-01",
+        "type": "premiumDue",
+        "description": "Life insurance premium due"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "task_001",
+        "title": "Review retirement portfolio allocation",
+        "dueDate": "2024-01-15",
+        "status": "pending"
+      },
+      {
+        "id": "task_002",
+        "title": "Update nominee details",
+        "dueDate": "2024-01-10",
+        "status": "completed"
+      }
+    ]
+  },
+  {
+    "id": "client_002",
+    "name": "Priya Sharma",
+    "age": 38,
+    "riskProfile": "Moderate",
+    "netWorthHistory": [
+      {"date": "2023-01", "value": 1800000},
+      {"date": "2023-02", "value": 1825000},
+      {"date": "2023-03", "value": 1850000},
+      {"date": "2023-04", "value": 1875000},
+      {"date": "2023-05", "value": 1900000},
+      {"date": "2023-06", "value": 1920000},
+      {"date": "2023-07", "value": 1945000},
+      {"date": "2023-08", "value": 1970000},
+      {"date": "2023-09", "value": 1995000},
+      {"date": "2023-10", "value": 2020000},
+      {"date": "2023-11", "value": 2045000},
+      {"date": "2023-12", "value": 2070000}
+    ],
+    "events": [
+      {
+        "id": "evt_003",
+        "date": "2023-04-20",
+        "type": "newChild",
+        "description": "Second child born - child education planning needed"
+      },
+      {
+        "id": "evt_004",
+        "date": "2023-09-12",
+        "type": "jobChange",
+        "description": "Promoted to Senior Manager - salary increase"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "task_003",
+        "title": "Set up child education fund",
+        "dueDate": "2024-01-20",
+        "status": "pending"
+      },
+      {
+        "id": "task_004",
+        "title": "Increase SIP amount",
+        "dueDate": "2023-12-31",
+        "status": "completed"
+      }
+    ]
+  },
+  {
+    "id": "client_003",
+    "name": "Amit Patel",
+    "age": 52,
+    "riskProfile": "Aggressive",
+    "netWorthHistory": [
+      {"date": "2023-01", "value": 4200000},
+      {"date": "2023-02", "value": 4250000},
+      {"date": "2023-03", "value": 4300000},
+      {"date": "2023-04", "value": 4350000},
+      {"date": "2023-05", "value": 4400000},
+      {"date": "2023-06", "value": 4450000},
+      {"date": "2023-07", "value": 4500000},
+      {"date": "2023-08", "value": 4550000},
+      {"date": "2023-09", "value": 4600000},
+      {"date": "2023-10", "value": 4650000},
+      {"date": "2023-11", "value": 4700000},
+      {"date": "2023-12", "value": 4750000}
+    ],
+    "events": [
+      {
+        "id": "evt_005",
+        "date": "2023-02-10",
+        "type": "turned50",
+        "description": "Turned 50 - retirement planning focus"
+      },
+      {
+        "id": "evt_006",
+        "date": "2023-11-25",
+        "type": "marriage",
+        "description": "Daughter's marriage - major expense planning"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "task_005",
+        "title": "Plan for daughter's wedding expenses",
+        "dueDate": "2024-01-05",
+        "status": "overdue"
+      },
+      {
+        "id": "task_006",
+        "title": "Review portfolio for retirement",
+        "dueDate": "2024-02-01",
+        "status": "pending"
+      }
+    ]
+  },
+  {
+    "id": "client_004",
+    "name": "Sunita Reddy",
+    "age": 43,
+    "riskProfile": "Conservative",
+    "netWorthHistory": [
+      {"date": "2023-01", "value": 3100000},
+      {"date": "2023-02", "value": 3120000},
+      {"date": "2023-03", "value": 3140000},
+      {"date": "2023-04", "value": 3160000},
+      {"date": "2023-05", "value": 3180000},
+      {"date": "2023-06", "value": 3200000},
+      {"date": "2023-07", "value": 3220000},
+      {"date": "2023-08", "value": 3240000},
+      {"date": "2023-09", "value": 3260000},
+      {"date": "2023-10", "value": 3280000},
+      {"date": "2023-11", "value": 3300000},
+      {"date": "2023-12", "value": 3320000}
+    ],
+    "events": [
+      {
+        "id": "evt_007",
+        "date": "2023-07-30",
+        "type": "birthday",
+        "description": "43rd birthday - health insurance review"
+      },
+      {
+        "id": "evt_008",
+        "date": "2023-10-15",
+        "type": "premiumDue",
+        "description": "Health insurance premium renewal"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "task_007",
+        "title": "Review health insurance coverage",
+        "dueDate": "2024-01-12",
+        "status": "pending"
+      },
+      {
+        "id": "task_008",
+        "title": "Tax planning for FY 2023-24",
+        "dueDate": "2024-03-31",
+        "status": "pending"
+      }
+    ]
+  },
+  {
+    "id": "client_005",
+    "name": "Vikram Singh",
+    "age": 35,
+    "riskProfile": "Aggressive",
+    "netWorthHistory": [
+      {"date": "2023-01", "value": 1500000},
+      {"date": "2023-02", "value": 1540000},
+      {"date": "2023-03", "value": 1580000},
+      {"date": "2023-04", "value": 1620000},
+      {"date": "2023-05", "value": 1660000},
+      {"date": "2023-06", "value": 1700000},
+      {"date": "2023-07", "value": 1740000},
+      {"date": "2023-08", "value": 1780000},
+      {"date": "2023-09", "value": 1820000},
+      {"date": "2023-10", "value": 1860000},
+      {"date": "2023-11", "value": 1900000},
+      {"date": "2023-12", "value": 1940000}
+    ],
+    "events": [
+      {
+        "id": "evt_009",
+        "date": "2023-05-18",
+        "type": "marriage",
+        "description": "Got married - joint financial planning needed"
+      },
+      {
+        "id": "evt_010",
+        "date": "2023-12-05",
+        "type": "jobChange",
+        "description": "Started new business - risk assessment required"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "task_009",
+        "title": "Set up joint investment accounts",
+        "dueDate": "2024-01-08",
+        "status": "pending"
+      },
+      {
+        "id": "task_010",
+        "title": "Business insurance planning",
+        "dueDate": "2024-01-25",
+        "status": "pending"
+      }
+    ]
+  },
+  {
+    "id": "client_006",
+    "name": "Meera Iyer",
+    "age": 58,
+    "riskProfile": "Conservative",
+    "netWorthHistory": [
+      {"date": "2023-01", "value": 5200000},
+      {"date": "2023-02", "value": 5220000},
+      {"date": "2023-03", "value": 5240000},
+      {"date": "2023-04", "value": 5260000},
+      {"date": "2023-05", "value": 5280000},
+      {"date": "2023-06", "value": 5300000},
+      {"date": "2023-07", "value": 5320000},
+      {"date": "2023-08", "value": 5340000},
+      {"date": "2023-09", "value": 5360000},
+      {"date": "2023-10", "value": 5380000},
+      {"date": "2023-11", "value": 5400000},
+      {"date": "2023-12", "value": 5420000}
+    ],
+    "events": [
+      {
+        "id": "evt_011",
+        "date": "2023-03-01",
+        "type": "retirement",
+        "description": "Retired from government service - pension planning"
+      },
+      {
+        "id": "evt_012",
+        "date": "2023-09-20",
+        "type": "premiumDue",
+        "description": "Pension plan premium due"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "task_011",
+        "title": "Optimize retirement portfolio",
+        "dueDate": "2024-01-30",
+        "status": "pending"
+      },
+      {
+        "id": "task_012",
+        "title": "Estate planning review",
+        "dueDate": "2024-02-15",
+        "status": "pending"
+      }
+    ]
+  }
+]
