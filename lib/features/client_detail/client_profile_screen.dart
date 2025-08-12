@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:go_router/go_router.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../services/firestore_service.dart';
@@ -187,6 +188,11 @@ class _ClientProfileScreenState extends ConsumerState<ClientProfileScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.go('/dashboard'),
+          tooltip: 'Back to Dashboard',
+        ),
         title: Text(widget.isNewClient ? 'Add New Client' : 'Edit Client Profile'),
         actions: [
           IconButton(

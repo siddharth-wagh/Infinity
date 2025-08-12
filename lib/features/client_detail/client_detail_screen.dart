@@ -7,7 +7,6 @@ import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../services/pdf_service.dart';
 import 'goals_screen.dart';
-import 'timeline_screen.dart';
 import 'touchpoints_screen.dart';
 import 'tools_screen.dart';
 
@@ -32,6 +31,11 @@ class _ClientDetailScreenState extends ConsumerState<ClientDetailScreen> {
     
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.go('/dashboard'),
+          tooltip: 'Back to Dashboard',
+        ),
         title: Text(clientAsync?.name ?? 'Client Details'),
         actions: [
           IconButton(
@@ -72,20 +76,19 @@ class _ClientDetailScreenState extends ConsumerState<ClientDetailScreen> {
       body: clientAsync == null
           ? const Center(child: CircularProgressIndicator())
           : DefaultTabController(
-              length: 5,
+              length: 4,
               child: Column(
                 children: [
                   // Tab bar (pinned under app bar)
                   Container(
                     color: Theme.of(context).colorScheme.surface,
-                    child: TabBar(
+              child: TabBar(
                       labelColor: Theme.of(context).colorScheme.primary,
                       unselectedLabelColor: Colors.grey,
                       indicatorColor: Theme.of(context).colorScheme.primary,
                       tabs: const [
                         Tab(text: 'Overview'),
-                        Tab(text: 'Goals'),
-                        Tab(text: 'Timeline'),
+                    Tab(text: 'Goals'),
                         Tab(text: 'Touchpoints'),
                         Tab(text: 'Tools'),
                       ],
@@ -104,7 +107,6 @@ class _ClientDetailScreenState extends ConsumerState<ClientDetailScreen> {
                       children: [
                         _buildOverviewTab(clientAsync),
                         GoalsScreen(clientId: widget.clientId, embedded: true),
-                        TimelineScreen(clientId: widget.clientId),
                         TouchpointsScreen(clientId: widget.clientId),
                         ToolsScreen(clientId: widget.clientId),
                       ],
@@ -380,6 +382,14 @@ class _ClientDetailScreenState extends ConsumerState<ClientDetailScreen> {
                     ? DateFormat('dd/MM/yyyy').format(client.dateOfBirth!)
                     : 'N/A'),
                 const Divider(),
+                _buildInfoRow('Age', '${client.age}'),
+                const Divider(),
+                _buildInfoRow('Area', client.area ?? 'N/A'),
+                const Divider(),
+                _buildInfoRow('Source', client.source ?? 'N/A'),
+                const Divider(),
+                _buildInfoRow('Sourced by', client.sourcedBy ?? 'N/A'),
+                const Divider(),
                 _buildInfoRow('Phone', client.phone ?? 'N/A'),
                 const Divider(),
                 _buildInfoRow('Email', client.email ?? 'N/A'),
@@ -407,6 +417,14 @@ class _ClientDetailScreenState extends ConsumerState<ClientDetailScreen> {
                 _buildInfoRow('SIP Amount', client.sipAmount != null
                     ? '₹${NumberFormat('#,##,###').format(client.sipAmount)}/month'
                     : 'N/A'),
+                const Divider(),
+                _buildInfoRow('HLV', client.hlv != null
+                    ? '₹${NumberFormat('#,##,###').format(client.hlv)}'
+                    : 'N/A'),
+                const Divider(),
+                _buildInfoRow('Mediclaim Need', client.mediclaimNeed != null
+                    ? '₹${NumberFormat('#,##,###').format(client.mediclaimNeed)}'
+                    : 'N/A'),
               ],
             ),
           ),
@@ -420,9 +438,11 @@ class _ClientDetailScreenState extends ConsumerState<ClientDetailScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildInfoRow('Aadhaar Number', client.aadhaarNumber ?? 'N/A'),
+                _buildInfoRow('Aadhaar', client.aadhaarNumber ?? 'N/A'),
                 const Divider(),
-                _buildInfoRow('PAN Number', client.panNumber ?? 'N/A'),
+                _buildInfoRow('PAN', client.panNumber ?? 'N/A'),
+                const Divider(),
+                _buildInfoRow('Demat', client.dematAccountNumber ?? 'N/A'),
               ],
             ),
           ),

@@ -16,6 +16,10 @@ class ClientsScreen extends ConsumerStatefulWidget {
 class _ClientsScreenState extends ConsumerState<ClientsScreen> {
   String _searchQuery = '';
   String _selectedRiskProfile = 'All';
+  RangeValues _ageRange = const RangeValues(18, 70);
+  String _selectedArea = 'All';
+  String _selectedSource = 'All';
+  String _selectedSourcedBy = 'All';
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +27,11 @@ class _ClientsScreenState extends ConsumerState<ClientsScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.go('/dashboard'),
+          tooltip: 'Back to Dashboard',
+        ),
         title: const Text('Clients'),
         actions: [
           IconButton(
@@ -81,6 +90,11 @@ class _ClientsScreenState extends ConsumerState<ClientsScreen> {
           Expanded(
             child: clientsAsync.when(
               data: (clients) {
+                // Collect distinct filters
+                final areas = {'All', ...clients.map((c) => c.area ?? 'N/A')};
+                final sources = {'All', ...clients.map((c) => c.source ?? 'N/A')};
+                final sourcedBy = {'All', ...clients.map((c) => c.sourcedBy ?? 'N/A')};
+
                 // Apply filters
                 final filteredClients = clients.where((client) {
                   // Apply search filter
@@ -91,8 +105,14 @@ class _ClientsScreenState extends ConsumerState<ClientsScreen> {
                   // Apply risk profile filter
                   final matchesRiskProfile = _selectedRiskProfile == 'All' ||
                       client.riskProfile == _selectedRiskProfile;
+                  // Age range
+                  final matchesAge = client.age >= _ageRange.start && client.age <= _ageRange.end;
+                  // Area/source filters
+                  final matchesArea = _selectedArea == 'All' || (client.area ?? 'N/A') == _selectedArea;
+                  final matchesSource = _selectedSource == 'All' || (client.source ?? 'N/A') == _selectedSource;
+                  final matchesSourcedBy = _selectedSourcedBy == 'All' || (client.sourcedBy ?? 'N/A') == _selectedSourcedBy;
                   
-                  return matchesSearch && matchesRiskProfile;
+                  return matchesSearch && matchesRiskProfile && matchesAge && matchesArea && matchesSource && matchesSourcedBy;
                 }).toList();
                 
                 if (filteredClients.isEmpty) {
@@ -155,31 +175,7 @@ class _ClientsScreenState extends ConsumerState<ClientsScreen> {
   }
 
   Widget _buildClientCard(BuildContext context, Client client) {
-    // Calculate AUM display value
-    final aumDisplay = client.aum != null
-        ? client.aum! >= 10000000
-            ? '₹${(client.aum! / 10000000).toStringAsFixed(2)} Cr'
-            : client.aum! >= 100000
-                ? '₹${(client.aum! / 100000).toStringAsFixed(2)} L'
-                : '₹${client.aum!.toStringAsFixed(2)}'
-        : 'N/A';
-    
-    // Get risk profile color
-    Color riskColor;
-    switch (client.riskProfile.toLowerCase()) {
-      case 'conservative':
-        riskColor = Colors.green;
-        break;
-      case 'moderate':
-        riskColor = Colors.orange;
-        break;
-      case 'aggressive':
-        riskColor = Colors.red;
-        break;
-      default:
-        riskColor = Colors.grey;
-    }
-    
+    // Keep simple card: show name only
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       elevation: 2,
@@ -214,10 +210,7 @@ class _ClientsScreenState extends ConsumerState<ClientsScreen> {
                                 fontWeight: FontWeight.bold,
                               ),
                         ),
-                        Text(
-                          client.email ?? 'No email',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
+                        // simplified: no extra details
                       ],
                     ),
                   ),
@@ -257,53 +250,6 @@ class _ClientsScreenState extends ConsumerState<ClientsScreen> {
                   ),
                 ],
               ),
-              const Divider(),
-              
-              // Client details
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildInfoRow(Icons.cake, 'Age: ${client.age}'),
-                        const SizedBox(height: 4),
-                        _buildInfoRow(Icons.phone, client.phone ?? 'No phone'),
-                      ],
-                    ),
-                  ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildInfoRow(
-                          Icons.account_balance_wallet,
-                          'AUM: $aumDisplay',
-                        ),
-                        const SizedBox(height: 4),
-                        _buildInfoRow(
-                          Icons.trending_up,
-                          'SIP: ₹${client.sipAmount?.toStringAsFixed(0) ?? 'N/A'}',
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              
-              // Risk profile chip
-              Chip(
-                label: Text(
-                  client.riskProfile,
-                  style: TextStyle(
-                    color: riskColor,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                backgroundColor: riskColor.withOpacity(0.1),
-                side: BorderSide(color: riskColor),
-              ),
             ],
           ),
         ),
@@ -333,10 +279,11 @@ class _ClientsScreenState extends ConsumerState<ClientsScreen> {
       builder: (context) {
         return AlertDialog(
           title: const Text('Filter Clients'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
               const Text('Risk Profile'),
               const SizedBox(height: 8),
               Wrap(
@@ -348,7 +295,42 @@ class _ClientsScreenState extends ConsumerState<ClientsScreen> {
                   _buildFilterChip('Aggressive'),
                 ],
               ),
-            ],
+              const SizedBox(height: 16),
+              const Text('Age Range'),
+              RangeSlider(
+                values: _ageRange,
+                min: 18,
+                max: 90,
+                divisions: 72,
+                labels: RangeLabels('${_ageRange.start.round()}', '${_ageRange.end.round()}'),
+                onChanged: (v) => setState(() => _ageRange = v),
+              ),
+              const SizedBox(height: 16),
+              const Text('Area'),
+              const SizedBox(height: 8),
+              _buildDropdown(
+                value: _selectedArea,
+                items: ['All', ...{...ref.read(clientsProvider).maybeWhen(data: (c) => c.map((e) => e.area ?? 'N/A').toSet().toList(), orElse: () => <String>[])}],
+                onChanged: (v) => setState(() => _selectedArea = v ?? 'All'),
+              ),
+              const SizedBox(height: 12),
+              const Text('Sourced From'),
+              const SizedBox(height: 8),
+              _buildDropdown(
+                value: _selectedSource,
+                items: ['All', ...{...ref.read(clientsProvider).maybeWhen(data: (c) => c.map((e) => e.source ?? 'N/A').toSet().toList(), orElse: () => <String>[])}],
+                onChanged: (v) => setState(() => _selectedSource = v ?? 'All'),
+              ),
+              const SizedBox(height: 12),
+              const Text('Sourced By'),
+              const SizedBox(height: 8),
+              _buildDropdown(
+                value: _selectedSourcedBy,
+                items: ['All', ...{...ref.read(clientsProvider).maybeWhen(data: (c) => c.map((e) => e.sourcedBy ?? 'N/A').toSet().toList(), orElse: () => <String>[])}],
+                onChanged: (v) => setState(() => _selectedSourcedBy = v ?? 'All'),
+              ),
+              ],
+            ),
           ),
           actions: [
             TextButton(
@@ -358,6 +340,16 @@ class _ClientsScreenState extends ConsumerState<ClientsScreen> {
           ],
         );
       },
+    );
+  }
+
+  Widget _buildDropdown({required String value, required List<String> items, required ValueChanged<String?> onChanged}) {
+    final unique = items.toSet().toList();
+    return DropdownButtonFormField<String>(
+      value: value,
+      onChanged: onChanged,
+      items: unique.map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
+      decoration: const InputDecoration(border: OutlineInputBorder()),
     );
   }
 

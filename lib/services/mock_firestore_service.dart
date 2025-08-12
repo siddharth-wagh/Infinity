@@ -27,7 +27,13 @@ class MockFirestoreService extends FirestoreService {
         address: c.address ?? '221B Baker Street, Mumbai',
         aadhaarNumber: c.aadhaarNumber ?? '1234 5678 9012',
         panNumber: c.panNumber ?? 'ABCDE1234F',
+        dematAccountNumber: c.dematAccountNumber ?? '1208160012345678',
         dateOfBirth: c.dateOfBirth ?? DateTime(1985, 7, 12),
+        area: c.area ?? 'Mumbai South',
+        source: c.source ?? 'Natural Market',
+        sourcedBy: c.sourcedBy ?? 'Team A',
+        hlv: c.hlv ?? 5000000,
+        mediclaimNeed: c.mediclaimNeed ?? 2000000,
       );
     }).toList();
 
@@ -251,25 +257,115 @@ class MockFirestoreService extends FirestoreService {
   List<Goal> _seedGoalsForClient(Client client) {
     final now = DateTime.now();
     final latest = client.netWorthHistory.isNotEmpty ? client.netWorthHistory.last.value : 1000000;
-    return [
+
+    final List<Goal> goals = [];
+
+    // Determine variation seed per client (stable, no randomness at runtime)
+    final seed = client.id.hashCode.abs();
+
+    // 1) Retirement goal for most adult clients
+    final yearsToRetirement = (() {
+      // Aim for age 60 if possible; keep reasonable bounds
+      final target = 60 - client.age;
+      return target.clamp(5, 25);
+    })();
+    goals.add(
       Goal(
-        id: 'g_${client.id}_1',
+        id: 'g_${client.id}_ret',
         name: 'Retirement Corpus',
         type: GoalType.retirement,
-        targetDate: DateTime(now.year + 10, now.month, now.day),
-        targetAmount: latest * 1.5,
-        currentAmount: latest * 0.3,
-        notes: 'Plan to increase SIP by 10% annually.',
+        targetDate: DateTime(now.year + yearsToRetirement, now.month, now.day),
+        targetAmount: latest * (1.2 + (seed % 40) / 100), // 1.2x – 1.6x of latest NW
+        currentAmount: latest * (0.20 + (seed % 20) / 100), // 20% – 40%
+        notes: 'Planned step-up contributions annually.',
       ),
-      Goal(
-        id: 'g_${client.id}_2',
-        name: 'Child Education',
-        type: GoalType.education,
-        targetDate: DateTime(now.year + 8, now.month, now.day),
-        targetAmount: latest * 0.8,
-        currentAmount: latest * 0.25,
-      ),
-    ];
+    );
+
+    // Helper to add a car goal for some clients
+    void maybeAddCar() {
+      final includeCar = client.age <= 45 && seed % 2 == 1;
+      if (!includeCar) return;
+      goals.add(
+        Goal(
+          id: 'g_${client.id}_car',
+          name: 'Car Upgrade',
+          type: GoalType.car,
+          targetDate: DateTime(now.year + 1 + (seed % 3), now.month, now.day),
+          targetAmount: latest * (0.08 + (seed % 10) / 100), // 8% – 18%
+          currentAmount: latest * (0.02 + (seed % 5) / 100), // 2% – 7%
+        ),
+      );
+    }
+
+    // Helper to add a home goal for some clients
+    void maybeAddHouse() {
+      final includeHouse = client.age >= 28 && client.age <= 55 && seed % 4 == 0;
+      if (!includeHouse) return;
+      goals.add(
+        Goal(
+          id: 'g_${client.id}_house',
+          name: 'New Home',
+          type: GoalType.house,
+          targetDate: DateTime(now.year + 3 + (seed % 4), now.month, now.day),
+          targetAmount: latest * (0.6 + (seed % 50) / 100), // 60% – 110%
+          currentAmount: latest * (0.10 + (seed % 15) / 100), // 10% – 25%
+        ),
+      );
+    }
+
+    // Helper to add an education goal for clients likely to have children
+    void maybeAddEducation() {
+      final likelyHasChild = client.age >= 30 && client.age <= 50 && seed % 3 != 0;
+      if (!likelyHasChild) return;
+      // Pick a child name deterministically from a small pool
+      const maleNames = ['Aarav', 'Vivaan', 'Aditya', 'Ishaan', 'Arjun'];
+      const femaleNames = ['Anaya', 'Siya', 'Aadhya', 'Myra', 'Kiara'];
+      final pickMale = seed % 2 == 0;
+      final names = pickMale ? maleNames : femaleNames;
+      final childName = names[seed % names.length];
+      final horizon = 6 + (seed % 5); // 6–10 years
+      final milestones = [
+        GoalMilestone(label: '10th', date: DateTime(now.year + (horizon - 6), now.month, now.day), amountNeeded: latest * 0.05),
+        GoalMilestone(label: '12th', date: DateTime(now.year + (horizon - 4), now.month, now.day), amountNeeded: latest * 0.08),
+        GoalMilestone(label: 'College', date: DateTime(now.year + (horizon - 2), now.month, now.day), amountNeeded: latest * 0.22),
+        GoalMilestone(label: 'Post Grad', date: DateTime(now.year + horizon, now.month, now.day), amountNeeded: latest * 0.35),
+      ];
+      goals.add(
+        Goal(
+          id: 'g_${client.id}_edu',
+          name: 'Child Education of $childName',
+          type: GoalType.education,
+          targetDate: DateTime(now.year + horizon, now.month, now.day),
+          targetAmount: milestones.fold<double>(0, (s, m) => s + m.amountNeeded),
+          currentAmount: latest * (0.18 + (seed % 10) / 100),
+          milestones: milestones,
+        ),
+      );
+    }
+
+    // Helper to add a vacation goal for some clients
+    void maybeAddVacation() {
+      final includeVacation = seed % 5 == 0;
+      if (!includeVacation) return;
+      goals.add(
+        Goal(
+          id: 'g_${client.id}_vac',
+          name: 'Family Vacation',
+          type: GoalType.vacation,
+          targetDate: DateTime(now.year + 2, now.month, now.day),
+          targetAmount: latest * 0.05,
+          currentAmount: latest * 0.01,
+        ),
+      );
+    }
+
+    // Apply variations
+    maybeAddCar();
+    maybeAddHouse();
+    maybeAddEducation();
+    maybeAddVacation();
+
+    return goals;
   }
 
   List<Touchpoint> _seedTouchpointsForClient(Client client) {
@@ -277,10 +373,10 @@ class MockFirestoreService extends FirestoreService {
     return [
       Touchpoint(
         id: 'tp_${client.id}_1',
-        title: 'Portfolio Review Meeting',
+        title: 'Review Meeting',
         date: now.add(const Duration(days: 7)),
         type: TouchpointType.review,
-        notes: 'Discuss rebalancing and new SIPs',
+        notes: 'Discuss rebalancing and SIP updates',
         status: TouchpointStatus.scheduled,
       ),
       Touchpoint(

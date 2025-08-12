@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:go_router/go_router.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 
@@ -257,6 +258,11 @@ class _NcaEbuScreenState extends ConsumerState<NcaEbuScreen> with SingleTickerPr
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.go('/dashboard'),
+          tooltip: 'Back to Dashboard',
+        ),
         title: const Text('NCA & EBU Tracking'),
         bottom: TabBar(
           controller: _tabController,

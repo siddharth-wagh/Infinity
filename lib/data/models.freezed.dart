@@ -24,9 +24,17 @@ mixin _$Client {
   String get id => throw _privateConstructorUsedError;
   String get name => throw _privateConstructorUsedError;
   int get age => throw _privateConstructorUsedError;
-  String get riskProfile => throw _privateConstructorUsedError;
+  String get riskProfile =>
+      throw _privateConstructorUsedError; // Personal details
+  String? get area => throw _privateConstructorUsedError;
+  String? get source =>
+      throw _privateConstructorUsedError; // natural market, business club, social club, referral
+  String? get sourcedBy => throw _privateConstructorUsedError;
+  double? get hlv => throw _privateConstructorUsedError;
+  double? get mediclaimNeed => throw _privateConstructorUsedError;
   String? get aadhaarNumber => throw _privateConstructorUsedError;
   String? get panNumber => throw _privateConstructorUsedError;
+  String? get dematAccountNumber => throw _privateConstructorUsedError;
   double? get sipAmount => throw _privateConstructorUsedError;
   double? get aum => throw _privateConstructorUsedError;
   List<Insurance>? get insurances => throw _privateConstructorUsedError;
@@ -61,8 +69,14 @@ abstract class $ClientCopyWith<$Res> {
     String name,
     int age,
     String riskProfile,
+    String? area,
+    String? source,
+    String? sourcedBy,
+    double? hlv,
+    double? mediclaimNeed,
     String? aadhaarNumber,
     String? panNumber,
+    String? dematAccountNumber,
     double? sipAmount,
     double? aum,
     List<Insurance>? insurances,
@@ -99,8 +113,14 @@ class _$ClientCopyWithImpl<$Res, $Val extends Client>
     Object? name = null,
     Object? age = null,
     Object? riskProfile = null,
+    Object? area = freezed,
+    Object? source = freezed,
+    Object? sourcedBy = freezed,
+    Object? hlv = freezed,
+    Object? mediclaimNeed = freezed,
     Object? aadhaarNumber = freezed,
     Object? panNumber = freezed,
+    Object? dematAccountNumber = freezed,
     Object? sipAmount = freezed,
     Object? aum = freezed,
     Object? insurances = freezed,
@@ -134,6 +154,26 @@ class _$ClientCopyWithImpl<$Res, $Val extends Client>
                 ? _value.riskProfile
                 : riskProfile // ignore: cast_nullable_to_non_nullable
                       as String,
+            area: freezed == area
+                ? _value.area
+                : area // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            source: freezed == source
+                ? _value.source
+                : source // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            sourcedBy: freezed == sourcedBy
+                ? _value.sourcedBy
+                : sourcedBy // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            hlv: freezed == hlv
+                ? _value.hlv
+                : hlv // ignore: cast_nullable_to_non_nullable
+                      as double?,
+            mediclaimNeed: freezed == mediclaimNeed
+                ? _value.mediclaimNeed
+                : mediclaimNeed // ignore: cast_nullable_to_non_nullable
+                      as double?,
             aadhaarNumber: freezed == aadhaarNumber
                 ? _value.aadhaarNumber
                 : aadhaarNumber // ignore: cast_nullable_to_non_nullable
@@ -141,6 +181,10 @@ class _$ClientCopyWithImpl<$Res, $Val extends Client>
             panNumber: freezed == panNumber
                 ? _value.panNumber
                 : panNumber // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            dematAccountNumber: freezed == dematAccountNumber
+                ? _value.dematAccountNumber
+                : dematAccountNumber // ignore: cast_nullable_to_non_nullable
                       as String?,
             sipAmount: freezed == sipAmount
                 ? _value.sipAmount
@@ -217,8 +261,14 @@ abstract class _$$ClientImplCopyWith<$Res> implements $ClientCopyWith<$Res> {
     String name,
     int age,
     String riskProfile,
+    String? area,
+    String? source,
+    String? sourcedBy,
+    double? hlv,
+    double? mediclaimNeed,
     String? aadhaarNumber,
     String? panNumber,
+    String? dematAccountNumber,
     double? sipAmount,
     double? aum,
     List<Insurance>? insurances,
@@ -254,8 +304,14 @@ class __$$ClientImplCopyWithImpl<$Res>
     Object? name = null,
     Object? age = null,
     Object? riskProfile = null,
+    Object? area = freezed,
+    Object? source = freezed,
+    Object? sourcedBy = freezed,
+    Object? hlv = freezed,
+    Object? mediclaimNeed = freezed,
     Object? aadhaarNumber = freezed,
     Object? panNumber = freezed,
+    Object? dematAccountNumber = freezed,
     Object? sipAmount = freezed,
     Object? aum = freezed,
     Object? insurances = freezed,
@@ -289,6 +345,26 @@ class __$$ClientImplCopyWithImpl<$Res>
             ? _value.riskProfile
             : riskProfile // ignore: cast_nullable_to_non_nullable
                   as String,
+        area: freezed == area
+            ? _value.area
+            : area // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        source: freezed == source
+            ? _value.source
+            : source // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        sourcedBy: freezed == sourcedBy
+            ? _value.sourcedBy
+            : sourcedBy // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        hlv: freezed == hlv
+            ? _value.hlv
+            : hlv // ignore: cast_nullable_to_non_nullable
+                  as double?,
+        mediclaimNeed: freezed == mediclaimNeed
+            ? _value.mediclaimNeed
+            : mediclaimNeed // ignore: cast_nullable_to_non_nullable
+                  as double?,
         aadhaarNumber: freezed == aadhaarNumber
             ? _value.aadhaarNumber
             : aadhaarNumber // ignore: cast_nullable_to_non_nullable
@@ -296,6 +372,10 @@ class __$$ClientImplCopyWithImpl<$Res>
         panNumber: freezed == panNumber
             ? _value.panNumber
             : panNumber // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        dematAccountNumber: freezed == dematAccountNumber
+            ? _value.dematAccountNumber
+            : dematAccountNumber // ignore: cast_nullable_to_non_nullable
                   as String?,
         sipAmount: freezed == sipAmount
             ? _value.sipAmount
@@ -366,8 +446,14 @@ class _$ClientImpl implements _Client {
     required this.name,
     required this.age,
     required this.riskProfile,
+    this.area,
+    this.source,
+    this.sourcedBy,
+    this.hlv,
+    this.mediclaimNeed,
     this.aadhaarNumber,
     this.panNumber,
+    this.dematAccountNumber,
     this.sipAmount,
     this.aum,
     final List<Insurance>? insurances,
@@ -401,10 +487,24 @@ class _$ClientImpl implements _Client {
   final int age;
   @override
   final String riskProfile;
+  // Personal details
+  @override
+  final String? area;
+  @override
+  final String? source;
+  // natural market, business club, social club, referral
+  @override
+  final String? sourcedBy;
+  @override
+  final double? hlv;
+  @override
+  final double? mediclaimNeed;
   @override
   final String? aadhaarNumber;
   @override
   final String? panNumber;
+  @override
+  final String? dematAccountNumber;
   @override
   final double? sipAmount;
   @override
@@ -485,7 +585,7 @@ class _$ClientImpl implements _Client {
 
   @override
   String toString() {
-    return 'Client(id: $id, name: $name, age: $age, riskProfile: $riskProfile, aadhaarNumber: $aadhaarNumber, panNumber: $panNumber, sipAmount: $sipAmount, aum: $aum, insurances: $insurances, email: $email, phone: $phone, address: $address, dateOfBirth: $dateOfBirth, goals: $goals, touchpoints: $touchpoints, usedTools: $usedTools, newsletterOptIn: $newsletterOptIn, netWorthHistory: $netWorthHistory, events: $events, tasks: $tasks)';
+    return 'Client(id: $id, name: $name, age: $age, riskProfile: $riskProfile, area: $area, source: $source, sourcedBy: $sourcedBy, hlv: $hlv, mediclaimNeed: $mediclaimNeed, aadhaarNumber: $aadhaarNumber, panNumber: $panNumber, dematAccountNumber: $dematAccountNumber, sipAmount: $sipAmount, aum: $aum, insurances: $insurances, email: $email, phone: $phone, address: $address, dateOfBirth: $dateOfBirth, goals: $goals, touchpoints: $touchpoints, usedTools: $usedTools, newsletterOptIn: $newsletterOptIn, netWorthHistory: $netWorthHistory, events: $events, tasks: $tasks)';
   }
 
   @override
@@ -498,10 +598,19 @@ class _$ClientImpl implements _Client {
             (identical(other.age, age) || other.age == age) &&
             (identical(other.riskProfile, riskProfile) ||
                 other.riskProfile == riskProfile) &&
+            (identical(other.area, area) || other.area == area) &&
+            (identical(other.source, source) || other.source == source) &&
+            (identical(other.sourcedBy, sourcedBy) ||
+                other.sourcedBy == sourcedBy) &&
+            (identical(other.hlv, hlv) || other.hlv == hlv) &&
+            (identical(other.mediclaimNeed, mediclaimNeed) ||
+                other.mediclaimNeed == mediclaimNeed) &&
             (identical(other.aadhaarNumber, aadhaarNumber) ||
                 other.aadhaarNumber == aadhaarNumber) &&
             (identical(other.panNumber, panNumber) ||
                 other.panNumber == panNumber) &&
+            (identical(other.dematAccountNumber, dematAccountNumber) ||
+                other.dematAccountNumber == dematAccountNumber) &&
             (identical(other.sipAmount, sipAmount) ||
                 other.sipAmount == sipAmount) &&
             (identical(other.aum, aum) || other.aum == aum) &&
@@ -541,8 +650,14 @@ class _$ClientImpl implements _Client {
     name,
     age,
     riskProfile,
+    area,
+    source,
+    sourcedBy,
+    hlv,
+    mediclaimNeed,
     aadhaarNumber,
     panNumber,
+    dematAccountNumber,
     sipAmount,
     aum,
     const DeepCollectionEquality().hash(_insurances),
@@ -579,8 +694,14 @@ abstract class _Client implements Client {
     required final String name,
     required final int age,
     required final String riskProfile,
+    final String? area,
+    final String? source,
+    final String? sourcedBy,
+    final double? hlv,
+    final double? mediclaimNeed,
     final String? aadhaarNumber,
     final String? panNumber,
+    final String? dematAccountNumber,
     final double? sipAmount,
     final double? aum,
     final List<Insurance>? insurances,
@@ -606,11 +727,23 @@ abstract class _Client implements Client {
   @override
   int get age;
   @override
-  String get riskProfile;
+  String get riskProfile; // Personal details
+  @override
+  String? get area;
+  @override
+  String? get source; // natural market, business club, social club, referral
+  @override
+  String? get sourcedBy;
+  @override
+  double? get hlv;
+  @override
+  double? get mediclaimNeed;
   @override
   String? get aadhaarNumber;
   @override
   String? get panNumber;
+  @override
+  String? get dematAccountNumber;
   @override
   double? get sipAmount;
   @override
@@ -1600,7 +1733,9 @@ mixin _$Goal {
   DateTime get targetDate => throw _privateConstructorUsedError;
   double get targetAmount => throw _privateConstructorUsedError;
   double? get currentAmount => throw _privateConstructorUsedError;
-  String? get notes => throw _privateConstructorUsedError;
+  String? get notes =>
+      throw _privateConstructorUsedError; // Optional milestones for education goals (e.g., 10th, 12th, college, post-grad)
+  List<GoalMilestone>? get milestones => throw _privateConstructorUsedError;
 
   /// Serializes this Goal to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -1624,6 +1759,7 @@ abstract class $GoalCopyWith<$Res> {
     double targetAmount,
     double? currentAmount,
     String? notes,
+    List<GoalMilestone>? milestones,
   });
 }
 
@@ -1649,6 +1785,7 @@ class _$GoalCopyWithImpl<$Res, $Val extends Goal>
     Object? targetAmount = null,
     Object? currentAmount = freezed,
     Object? notes = freezed,
+    Object? milestones = freezed,
   }) {
     return _then(
       _value.copyWith(
@@ -1680,6 +1817,10 @@ class _$GoalCopyWithImpl<$Res, $Val extends Goal>
                 ? _value.notes
                 : notes // ignore: cast_nullable_to_non_nullable
                       as String?,
+            milestones: freezed == milestones
+                ? _value.milestones
+                : milestones // ignore: cast_nullable_to_non_nullable
+                      as List<GoalMilestone>?,
           )
           as $Val,
     );
@@ -1702,6 +1843,7 @@ abstract class _$$GoalImplCopyWith<$Res> implements $GoalCopyWith<$Res> {
     double targetAmount,
     double? currentAmount,
     String? notes,
+    List<GoalMilestone>? milestones,
   });
 }
 
@@ -1724,6 +1866,7 @@ class __$$GoalImplCopyWithImpl<$Res>
     Object? targetAmount = null,
     Object? currentAmount = freezed,
     Object? notes = freezed,
+    Object? milestones = freezed,
   }) {
     return _then(
       _$GoalImpl(
@@ -1755,6 +1898,10 @@ class __$$GoalImplCopyWithImpl<$Res>
             ? _value.notes
             : notes // ignore: cast_nullable_to_non_nullable
                   as String?,
+        milestones: freezed == milestones
+            ? _value._milestones
+            : milestones // ignore: cast_nullable_to_non_nullable
+                  as List<GoalMilestone>?,
       ),
     );
   }
@@ -1771,7 +1918,8 @@ class _$GoalImpl implements _Goal {
     required this.targetAmount,
     this.currentAmount,
     this.notes,
-  });
+    final List<GoalMilestone>? milestones,
+  }) : _milestones = milestones;
 
   factory _$GoalImpl.fromJson(Map<String, dynamic> json) =>
       _$$GoalImplFromJson(json);
@@ -1790,10 +1938,21 @@ class _$GoalImpl implements _Goal {
   final double? currentAmount;
   @override
   final String? notes;
+  // Optional milestones for education goals (e.g., 10th, 12th, college, post-grad)
+  final List<GoalMilestone>? _milestones;
+  // Optional milestones for education goals (e.g., 10th, 12th, college, post-grad)
+  @override
+  List<GoalMilestone>? get milestones {
+    final value = _milestones;
+    if (value == null) return null;
+    if (_milestones is EqualUnmodifiableListView) return _milestones;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(value);
+  }
 
   @override
   String toString() {
-    return 'Goal(id: $id, name: $name, type: $type, targetDate: $targetDate, targetAmount: $targetAmount, currentAmount: $currentAmount, notes: $notes)';
+    return 'Goal(id: $id, name: $name, type: $type, targetDate: $targetDate, targetAmount: $targetAmount, currentAmount: $currentAmount, notes: $notes, milestones: $milestones)';
   }
 
   @override
@@ -1810,7 +1969,11 @@ class _$GoalImpl implements _Goal {
                 other.targetAmount == targetAmount) &&
             (identical(other.currentAmount, currentAmount) ||
                 other.currentAmount == currentAmount) &&
-            (identical(other.notes, notes) || other.notes == notes));
+            (identical(other.notes, notes) || other.notes == notes) &&
+            const DeepCollectionEquality().equals(
+              other._milestones,
+              _milestones,
+            ));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1824,6 +1987,7 @@ class _$GoalImpl implements _Goal {
     targetAmount,
     currentAmount,
     notes,
+    const DeepCollectionEquality().hash(_milestones),
   );
 
   /// Create a copy of Goal
@@ -1849,6 +2013,7 @@ abstract class _Goal implements Goal {
     required final double targetAmount,
     final double? currentAmount,
     final String? notes,
+    final List<GoalMilestone>? milestones,
   }) = _$GoalImpl;
 
   factory _Goal.fromJson(Map<String, dynamic> json) = _$GoalImpl.fromJson;
@@ -1866,13 +2031,211 @@ abstract class _Goal implements Goal {
   @override
   double? get currentAmount;
   @override
-  String? get notes;
+  String? get notes; // Optional milestones for education goals (e.g., 10th, 12th, college, post-grad)
+  @override
+  List<GoalMilestone>? get milestones;
 
   /// Create a copy of Goal
   /// with the given fields replaced by the non-null parameter values.
   @override
   @JsonKey(includeFromJson: false, includeToJson: false)
   _$$GoalImplCopyWith<_$GoalImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+GoalMilestone _$GoalMilestoneFromJson(Map<String, dynamic> json) {
+  return _GoalMilestone.fromJson(json);
+}
+
+/// @nodoc
+mixin _$GoalMilestone {
+  String get label => throw _privateConstructorUsedError;
+  DateTime get date => throw _privateConstructorUsedError;
+  double get amountNeeded => throw _privateConstructorUsedError;
+
+  /// Serializes this GoalMilestone to a JSON map.
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+
+  /// Create a copy of GoalMilestone
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $GoalMilestoneCopyWith<GoalMilestone> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $GoalMilestoneCopyWith<$Res> {
+  factory $GoalMilestoneCopyWith(
+    GoalMilestone value,
+    $Res Function(GoalMilestone) then,
+  ) = _$GoalMilestoneCopyWithImpl<$Res, GoalMilestone>;
+  @useResult
+  $Res call({String label, DateTime date, double amountNeeded});
+}
+
+/// @nodoc
+class _$GoalMilestoneCopyWithImpl<$Res, $Val extends GoalMilestone>
+    implements $GoalMilestoneCopyWith<$Res> {
+  _$GoalMilestoneCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  /// Create a copy of GoalMilestone
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? label = null,
+    Object? date = null,
+    Object? amountNeeded = null,
+  }) {
+    return _then(
+      _value.copyWith(
+            label: null == label
+                ? _value.label
+                : label // ignore: cast_nullable_to_non_nullable
+                      as String,
+            date: null == date
+                ? _value.date
+                : date // ignore: cast_nullable_to_non_nullable
+                      as DateTime,
+            amountNeeded: null == amountNeeded
+                ? _value.amountNeeded
+                : amountNeeded // ignore: cast_nullable_to_non_nullable
+                      as double,
+          )
+          as $Val,
+    );
+  }
+}
+
+/// @nodoc
+abstract class _$$GoalMilestoneImplCopyWith<$Res>
+    implements $GoalMilestoneCopyWith<$Res> {
+  factory _$$GoalMilestoneImplCopyWith(
+    _$GoalMilestoneImpl value,
+    $Res Function(_$GoalMilestoneImpl) then,
+  ) = __$$GoalMilestoneImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({String label, DateTime date, double amountNeeded});
+}
+
+/// @nodoc
+class __$$GoalMilestoneImplCopyWithImpl<$Res>
+    extends _$GoalMilestoneCopyWithImpl<$Res, _$GoalMilestoneImpl>
+    implements _$$GoalMilestoneImplCopyWith<$Res> {
+  __$$GoalMilestoneImplCopyWithImpl(
+    _$GoalMilestoneImpl _value,
+    $Res Function(_$GoalMilestoneImpl) _then,
+  ) : super(_value, _then);
+
+  /// Create a copy of GoalMilestone
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? label = null,
+    Object? date = null,
+    Object? amountNeeded = null,
+  }) {
+    return _then(
+      _$GoalMilestoneImpl(
+        label: null == label
+            ? _value.label
+            : label // ignore: cast_nullable_to_non_nullable
+                  as String,
+        date: null == date
+            ? _value.date
+            : date // ignore: cast_nullable_to_non_nullable
+                  as DateTime,
+        amountNeeded: null == amountNeeded
+            ? _value.amountNeeded
+            : amountNeeded // ignore: cast_nullable_to_non_nullable
+                  as double,
+      ),
+    );
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$GoalMilestoneImpl implements _GoalMilestone {
+  const _$GoalMilestoneImpl({
+    required this.label,
+    required this.date,
+    required this.amountNeeded,
+  });
+
+  factory _$GoalMilestoneImpl.fromJson(Map<String, dynamic> json) =>
+      _$$GoalMilestoneImplFromJson(json);
+
+  @override
+  final String label;
+  @override
+  final DateTime date;
+  @override
+  final double amountNeeded;
+
+  @override
+  String toString() {
+    return 'GoalMilestone(label: $label, date: $date, amountNeeded: $amountNeeded)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$GoalMilestoneImpl &&
+            (identical(other.label, label) || other.label == label) &&
+            (identical(other.date, date) || other.date == date) &&
+            (identical(other.amountNeeded, amountNeeded) ||
+                other.amountNeeded == amountNeeded));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode => Object.hash(runtimeType, label, date, amountNeeded);
+
+  /// Create a copy of GoalMilestone
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$GoalMilestoneImplCopyWith<_$GoalMilestoneImpl> get copyWith =>
+      __$$GoalMilestoneImplCopyWithImpl<_$GoalMilestoneImpl>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$GoalMilestoneImplToJson(this);
+  }
+}
+
+abstract class _GoalMilestone implements GoalMilestone {
+  const factory _GoalMilestone({
+    required final String label,
+    required final DateTime date,
+    required final double amountNeeded,
+  }) = _$GoalMilestoneImpl;
+
+  factory _GoalMilestone.fromJson(Map<String, dynamic> json) =
+      _$GoalMilestoneImpl.fromJson;
+
+  @override
+  String get label;
+  @override
+  DateTime get date;
+  @override
+  double get amountNeeded;
+
+  /// Create a copy of GoalMilestone
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$GoalMilestoneImplCopyWith<_$GoalMilestoneImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
 

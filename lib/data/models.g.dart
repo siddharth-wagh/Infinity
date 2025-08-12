@@ -11,8 +11,14 @@ _$ClientImpl _$$ClientImplFromJson(Map<String, dynamic> json) => _$ClientImpl(
   name: json['name'] as String,
   age: (json['age'] as num).toInt(),
   riskProfile: json['riskProfile'] as String,
+  area: json['area'] as String?,
+  source: json['source'] as String?,
+  sourcedBy: json['sourcedBy'] as String?,
+  hlv: (json['hlv'] as num?)?.toDouble(),
+  mediclaimNeed: (json['mediclaimNeed'] as num?)?.toDouble(),
   aadhaarNumber: json['aadhaarNumber'] as String?,
   panNumber: json['panNumber'] as String?,
+  dematAccountNumber: json['dematAccountNumber'] as String?,
   sipAmount: (json['sipAmount'] as num?)?.toDouble(),
   aum: (json['aum'] as num?)?.toDouble(),
   insurances: (json['insurances'] as List<dynamic>?)
@@ -51,8 +57,14 @@ Map<String, dynamic> _$$ClientImplToJson(_$ClientImpl instance) =>
       'name': instance.name,
       'age': instance.age,
       'riskProfile': instance.riskProfile,
+      'area': instance.area,
+      'source': instance.source,
+      'sourcedBy': instance.sourcedBy,
+      'hlv': instance.hlv,
+      'mediclaimNeed': instance.mediclaimNeed,
       'aadhaarNumber': instance.aadhaarNumber,
       'panNumber': instance.panNumber,
+      'dematAccountNumber': instance.dematAccountNumber,
       'sipAmount': instance.sipAmount,
       'aum': instance.aum,
       'insurances': instance.insurances,
@@ -160,6 +172,9 @@ _$GoalImpl _$$GoalImplFromJson(Map<String, dynamic> json) => _$GoalImpl(
   targetAmount: (json['targetAmount'] as num).toDouble(),
   currentAmount: (json['currentAmount'] as num?)?.toDouble(),
   notes: json['notes'] as String?,
+  milestones: (json['milestones'] as List<dynamic>?)
+      ?.map((e) => GoalMilestone.fromJson(e as Map<String, dynamic>))
+      .toList(),
 );
 
 Map<String, dynamic> _$$GoalImplToJson(_$GoalImpl instance) =>
@@ -171,6 +186,7 @@ Map<String, dynamic> _$$GoalImplToJson(_$GoalImpl instance) =>
       'targetAmount': instance.targetAmount,
       'currentAmount': instance.currentAmount,
       'notes': instance.notes,
+      'milestones': instance.milestones,
     };
 
 const _$GoalTypeEnumMap = {
@@ -182,6 +198,20 @@ const _$GoalTypeEnumMap = {
   GoalType.marriage: 'marriage',
   GoalType.other: 'other',
 };
+
+_$GoalMilestoneImpl _$$GoalMilestoneImplFromJson(Map<String, dynamic> json) =>
+    _$GoalMilestoneImpl(
+      label: json['label'] as String,
+      date: DateTime.parse(json['date'] as String),
+      amountNeeded: (json['amountNeeded'] as num).toDouble(),
+    );
+
+Map<String, dynamic> _$$GoalMilestoneImplToJson(_$GoalMilestoneImpl instance) =>
+    <String, dynamic>{
+      'label': instance.label,
+      'date': instance.date.toIso8601String(),
+      'amountNeeded': instance.amountNeeded,
+    };
 
 _$TouchpointImpl _$$TouchpointImplFromJson(Map<String, dynamic> json) =>
     _$TouchpointImpl(

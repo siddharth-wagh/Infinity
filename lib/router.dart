@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -246,6 +247,98 @@ class DashboardPage extends ConsumerWidget {
           // Performance panels: Top performers and Needs attention
           _buildPerformancePanels(context, clients),
         ],
+      ),
+    );
+  }
+
+  Widget _buildReminderPanel(BuildContext context, List<Client> clients) {
+    final now = DateTime.now();
+    final todayStr = DateFormat('MM-dd').format(now);
+
+    // Birthdays today or upcoming within 7 days
+    final birthdays = <String>[];
+    // No contact > 7 days (based on events; fallback: tasks)
+    final staleContacts = <String>[];
+    // Motivational prompts based on ROI/goals
+    final cheers = <String>[];
+    final nudges = <String>[];
+
+    for (final c in clients) {
+      // Birthdays
+      if (c.dateOfBirth != null) {
+        final dob = c.dateOfBirth!;
+        final dobStr = DateFormat('MM-dd').format(dob);
+        if (dobStr == todayStr) {
+          birthdays.add('It\'s ${c.name.split(' ').first}\'s birthday today! Send wishes.');
+        } else {
+          // upcoming within 7 days
+          final nextDob = DateTime(now.year, dob.month, dob.day);
+          final diff = nextDob.difference(now).inDays;
+          if (diff >= 0 && diff <= 7) {
+            birthdays.add('${c.name.split(' ').first}\'s birthday in $diff days.');
+          }
+        }
+      }
+
+      // Stale contacts: last event older than 7 days
+      DateTime? lastTouch;
+      if (c.events.isNotEmpty) {
+        lastTouch = c.events.map((e) => DateTime.parse(e.date)).reduce((a, b) => a.isAfter(b) ? a : b);
+      }
+      if (lastTouch == null || now.difference(lastTouch).inDays > 7) {
+        staleContacts.add('You have not messaged ${c.name.split(' ').first} for over a week.');
+      }
+
+      // Motivation
+      final roi = _computeClientRoi(c);
+      final gp = _computeGoalsProgress(c);
+      if (roi > 12 || gp > 60) {
+        cheers.add('Hurrah! ${c.name.split(' ').first} is doing great. Send a congratulations.');
+      } else if (roi < -5 || gp < 20) {
+        nudges.add('Encourage ${c.name.split(' ').first} to keep investing and stay on track.');
+      }
+    }
+
+    if (birthdays.isEmpty && staleContacts.isEmpty && cheers.isEmpty && nudges.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    List<Widget> tiles(String title, List<String> items, IconData icon, Color color) {
+      if (items.isEmpty) return [];
+      return [
+        Row(children: [Icon(icon, color: color), const SizedBox(width: 8), Text(title, style: const TextStyle(fontWeight: FontWeight.w600))]),
+        const SizedBox(height: 8),
+        ...items.take(4).map((t) => Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Row(
+                children: [
+                  const Icon(Icons.circle, size: 6),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(t)),
+                ],
+              ),
+            )),
+        const SizedBox(height: 12),
+      ];
+    }
+
+    return Card(
+      color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.25),
+      elevation: 1,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Reminders', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 12),
+            ...tiles('Birthdays', birthdays, Icons.cake, Colors.pink),
+            ...tiles('Reach out', staleContacts, Icons.message_outlined, Colors.blue),
+            ...tiles('Celebrate', cheers, Icons.celebration, Colors.green),
+            ...tiles('Encourage', nudges, Icons.lightbulb, Colors.orange),
+          ],
+        ),
       ),
     );
   }
@@ -1070,39 +1163,164 @@ final routerProvider = Provider<GoRouter>((ref) {
 );
 });
 
-class _NotificationsMockPage extends StatelessWidget {
+class _NotificationsMockPage extends ConsumerWidget {
   const _NotificationsMockPage();
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final clientsAsync = ref.watch(clientsProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Notifications (Mock)')),
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.go('/dashboard'),
+          tooltip: 'Back to Dashboard',
+        ),
+        title: const Text('Notifications (Mock)'),
+      ),
       body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: clientsAsync.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => Center(child: Text('Error: $e')),
+          data: (clients) {
+            // Build reminder buckets
+            final now = DateTime.now();
+            final todayStr = DateFormat('MM-dd').format(now);
+            final birthdays = <Client>[];
+            final reachOut = <Client>[];
+            final celebrate = <Client>[];
+            final encourage = <Client>[];
+
+            for (final c in clients) {
+              if (c.dateOfBirth != null) {
+                final dobStr = DateFormat('MM-dd').format(c.dateOfBirth!);
+                if (dobStr == todayStr || _daysUntilThisYear(now, c.dateOfBirth!) <= 7) {
+                  birthdays.add(c);
+                }
+              }
+
+              // Stale contact if last event older than 7 days
+              DateTime? last;
+              if (c.events.isNotEmpty) {
+                last = c.events.map((e) => DateTime.parse(e.date)).reduce((a, b) => a.isAfter(b) ? a : b);
+              }
+              if (last == null || now.difference(last).inDays > 7) {
+                reachOut.add(c);
+              }
+
+              // Performance prompts
+              final roi = _computeRoi(c);
+              final gp = _computeGoalsProgressLocal(c);
+              if (roi > 12 || gp > 60) {
+                celebrate.add(c);
+              } else if (roi < -5 || gp < 20) {
+                encourage.add(c);
+              }
+            }
+
+            return SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Quick Actions', style: TextStyle(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 12,
+                    children: [
+                      ElevatedButton.icon(
+                        onPressed: () => _toast(context, 'Birthday notifications sent (mock).'),
+                        icon: const Icon(Icons.cake),
+                        label: const Text('Send Birthdays'),
+                      ),
+                      ElevatedButton.icon(
+                        onPressed: () => _toast(context, 'Premium reminders sent (mock).'),
+                        icon: const Icon(Icons.payments),
+                        label: const Text('Send Premium Reminders'),
+                      ),
+                      ElevatedButton.icon(
+                        onPressed: () => _toast(context, 'SIP reminders sent (mock).'),
+                        icon: const Icon(Icons.repeat),
+                        label: const Text('Send SIP Reminders'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  if (birthdays.isNotEmpty) _section(context, 'Birthdays', birthdays, _MessageType.birthday),
+                  if (reachOut.isNotEmpty) _section(context, 'Reach out (7+ days)', reachOut, _MessageType.reachout),
+                  if (celebrate.isNotEmpty) _section(context, 'Celebrate', celebrate, _MessageType.celebrate),
+                  if (encourage.isNotEmpty) _section(context, 'Encourage', encourage, _MessageType.encourage),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  static int _daysUntilThisYear(DateTime now, DateTime dob) {
+    final nextDob = DateTime(now.year, dob.month, dob.day);
+    return nextDob.difference(now).inDays;
+  }
+
+  static double _computeRoi(Client c) {
+    if (c.netWorthHistory.length < 2) return 0.0;
+    final first = c.netWorthHistory.first.value;
+    final last = c.netWorthHistory.last.value;
+    if (first == 0) return 0.0;
+    return ((last - first) / first) * 100.0;
+  }
+
+  static double _computeGoalsProgressLocal(Client c) {
+    if (c.goals == null || c.goals!.isEmpty) return 0.0;
+    double totalTarget = 0, totalCurrent = 0;
+    for (final g in c.goals!) {
+      totalTarget += g.targetAmount;
+      totalCurrent += g.currentAmount ?? 0;
+    }
+    if (totalTarget == 0) return 0.0;
+    return (totalCurrent / totalTarget) * 100.0;
+  }
+
+  Widget _section(BuildContext context, String title, List<Client> clients, _MessageType type) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 16),
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Quick Actions', style: TextStyle(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
+            Row(
               children: [
-                ElevatedButton.icon(
-                  onPressed: () => _toast(context, 'Birthday notifications sent (mock).'),
-                  icon: const Icon(Icons.cake),
-                  label: const Text('Send Birthdays'),
-                ),
-                ElevatedButton.icon(
-                  onPressed: () => _toast(context, 'Premium reminders sent (mock).'),
-                  icon: const Icon(Icons.payments),
-                  label: const Text('Send Premium Reminders'),
-                ),
-                ElevatedButton.icon(
-                  onPressed: () => _toast(context, 'SIP reminders sent (mock).'),
-                  icon: const Icon(Icons.repeat),
-                  label: const Text('Send SIP Reminders'),
-                ),
+                Icon(_iconForType(type), color: _colorForType(type)),
+                const SizedBox(width: 8),
+                Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                const Spacer(),
+                Text('${clients.length}'),
               ],
+            ),
+            const SizedBox(height: 12),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final isWide = constraints.maxWidth > 900;
+                final perRow = isWide ? 3 : 1;
+                final tiles = clients.map((c) => _reminderCard(context, c, type)).toList();
+                return GridView.builder(
+                  itemCount: tiles.length,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: perRow,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    childAspectRatio: isWide ? 3.6 : 3.0,
+                  ),
+                  itemBuilder: (_, i) => tiles[i],
+                );
+              },
             ),
           ],
         ),
@@ -1110,7 +1328,113 @@ class _NotificationsMockPage extends StatelessWidget {
     );
   }
 
+  Widget _reminderCard(BuildContext context, Client c, _MessageType type) {
+    String buildMsg() {
+      switch (type) {
+        case _MessageType.birthday:
+          return 'Hi ${c.name.split(' ').first}, many happy returns of the day! Wishing you great health and prosperity. 🎉';
+        case _MessageType.celebrate:
+          return 'Hi ${c.name.split(' ').first}, fantastic work! Your portfolio is on track. Congratulations on the progress!';
+        case _MessageType.encourage:
+          return 'Hi ${c.name.split(' ').first}, markets can be volatile. A small top-up or rebalancing can help you stay on track—shall we plan it?';
+        case _MessageType.reachout:
+          return 'Hi ${c.name.split(' ').first}, just checking in. Let me know if you\'d like a quick portfolio review this week.';
+      }
+    }
+
+    final msg = buildMsg();
+    final phone = (c.phone ?? '').replaceAll(RegExp('[^0-9]'), '');
+    final emailUri = Uri.parse('mailto:${c.email ?? ''}?subject=Greetings&body=' + Uri.encodeComponent(msg));
+    final waUrl = phone.isNotEmpty ? 'https://wa.me/$phone?text=' + Uri.encodeComponent(msg) : 'https://wa.me/?text=' + Uri.encodeComponent(msg);
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.3),
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 20,
+            child: Text(c.name.isNotEmpty ? c.name[0].toUpperCase() : '?'),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(c.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                const SizedBox(height: 4),
+                Text(
+                  _subtitleForType(type, c),
+                  style: const TextStyle(fontSize: 12, color: Colors.black54),
+                ),
+              ],
+            ),
+          ),
+          Wrap(
+            spacing: 8,
+            children: [
+              ElevatedButton.icon(
+                onPressed: () async {
+                  await Clipboard.setData(ClipboardData(text: msg));
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Draft copied')));
+                },
+                icon: const Icon(Icons.chat_bubble_outline, size: 16),
+                label: const Text('Draft'),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => launchUrl(emailUri, mode: LaunchMode.externalApplication),
+                icon: const Icon(Icons.email_outlined, size: 16),
+                label: const Text('Email'),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => launchUrl(Uri.parse(waUrl), mode: LaunchMode.externalApplication),
+                icon: const Icon(Icons.sms, size: 16),
+                label: const Text('WhatsApp'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  IconData _iconForType(_MessageType t) {
+    switch (t) {
+      case _MessageType.birthday: return Icons.cake;
+      case _MessageType.reachout: return Icons.message_outlined;
+      case _MessageType.celebrate: return Icons.celebration;
+      case _MessageType.encourage: return Icons.lightbulb;
+    }
+  }
+
+  Color _colorForType(_MessageType t) {
+    switch (t) {
+      case _MessageType.birthday: return Colors.pink;
+      case _MessageType.reachout: return Colors.blue;
+      case _MessageType.celebrate: return Colors.green;
+      case _MessageType.encourage: return Colors.orange;
+    }
+  }
+
+  String _subtitleForType(_MessageType t, Client c) {
+    switch (t) {
+      case _MessageType.birthday:
+        return 'Birthday wishes';
+      case _MessageType.reachout:
+        return 'No contact in 7+ days';
+      case _MessageType.celebrate:
+        return 'Top performer';
+      case _MessageType.encourage:
+        return 'Keep investing';
+    }
+  }
+
   static void _toast(BuildContext context, String msg) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
   }
 }
+
+enum _MessageType { birthday, reachout, celebrate, encourage }

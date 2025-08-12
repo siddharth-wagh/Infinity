@@ -4,14 +4,21 @@ part 'models.freezed.dart';
 part 'models.g.dart';
 
 @freezed
-class Client with _$Client {
+  class Client with _$Client {
   const factory Client({
     required String id,
     required String name,
     required int age,
     required String riskProfile,
+    // Personal details
+    String? area,
+    String? source, // natural market, business club, social club, referral
+    String? sourcedBy,
+    double? hlv,
+    double? mediclaimNeed,
     String? aadhaarNumber,
     String? panNumber,
+    String? dematAccountNumber,
     double? sipAmount,
     double? aum,
     List<Insurance>? insurances,
@@ -119,6 +126,8 @@ class Goal with _$Goal {
     required double targetAmount,
     double? currentAmount,
     String? notes,
+    // Optional milestones for education goals (e.g., 10th, 12th, college, post-grad)
+    List<GoalMilestone>? milestones,
   }) = _Goal;
 
   factory Goal.fromJson(Map<String, dynamic> json) => _$GoalFromJson(json);
@@ -139,6 +148,17 @@ enum GoalType {
   marriage,
   @JsonValue('other')
   other,
+}
+
+@freezed
+class GoalMilestone with _$GoalMilestone {
+  const factory GoalMilestone({
+    required String label,
+    required DateTime date,
+    required double amountNeeded,
+  }) = _GoalMilestone;
+
+  factory GoalMilestone.fromJson(Map<String, dynamic> json) => _$GoalMilestoneFromJson(json);
 }
 
 @freezed

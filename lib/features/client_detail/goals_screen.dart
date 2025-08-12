@@ -24,9 +24,18 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
   Widget build(BuildContext context) {
     final goalsAsync = ref.watch(clientGoalsProvider(widget.clientId));
 
-    final body = goalsAsync.when(
+    final content = goalsAsync.when(
         data: (goals) {
-          if (goals.isEmpty) {
+          // Filter to only high-priority consumer goals (no technical)
+          final filtered = goals.where((g) =>
+              g.type == GoalType.retirement ||
+              g.type == GoalType.education ||
+              g.type == GoalType.car ||
+              g.type == GoalType.house ||
+              g.type == GoalType.marriage ||
+              g.type == GoalType.vacation).toList();
+
+          if (filtered.isEmpty) {
             return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -61,24 +70,27 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
           }
 
           // Sort goals by target date
-          final sortedGoals = List<Goal>.from(goals)
+          final sortedGoals = List<Goal>.from(filtered)
             ..sort((a, b) => a.targetDate.compareTo(b.targetDate));
 
           return Column(
             children: [
-              // Progress summary card
+              // Compact timeline on top (no technical jargon)
+              _buildCompactTimeline(sortedGoals),
+              const SizedBox(height: 8),
+              // Progress summary card (reduced padding)
               _buildProgressSummaryCard(sortedGoals),
               
               // Goals list
-              Expanded(
-                child: ListView.builder(
-                  itemCount: sortedGoals.length,
-                  padding: const EdgeInsets.all(16),
-                  itemBuilder: (context, index) {
-                    final goal = sortedGoals[index];
-                    return _buildGoalCard(goal);
-                  },
-                ),
+              ListView.builder(
+                itemCount: sortedGoals.length,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                itemBuilder: (context, index) {
+                  final goal = sortedGoals[index];
+                  return _buildGoalCard(goal);
+                },
               ),
             ],
           );
@@ -101,9 +113,9 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
         ),
       );
 
-    if (widget.embedded) {
-      return body;
-    }
+    final body = SingleChildScrollView(child: content);
+
+    if (widget.embedded) return body;
 
     return Scaffold(
       appBar: AppBar(
@@ -115,6 +127,70 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
         onPressed: () => _showAddGoalDialog(context),
         child: const Icon(Icons.add),
         tooltip: 'Add Goal',
+      ),
+    );
+  }
+
+  Widget _buildCompactTimeline(List<Goal> goals) {
+    // Build concise milestones timeline for education goals and target dates for other goals
+    final items = <Widget>[];
+    for (final g in goals) {
+      if (g.type == GoalType.education && (g.milestones?.isNotEmpty ?? false)) {
+        items.add(_buildTimelineSection(
+          title: g.name,
+          entries: g.milestones!
+              .map((m) => '${DateFormat('MMM yyyy').format(m.date)} • ${m.label} • ₹${NumberFormat('#,##,###').format(m.amountNeeded)}')
+              .toList(),
+          color: _getGoalTypeColor(g.type),
+        ));
+      } else {
+        items.add(_buildTimelineSection(
+          title: g.name,
+          entries: ['${DateFormat('MMM yyyy').format(g.targetDate)} • Target • ₹${NumberFormat('#,##,###').format(g.targetAmount)}'],
+          color: _getGoalTypeColor(g.type),
+        ));
+      }
+    }
+
+    return Card(
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      elevation: 1,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Timeline', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            ...items,
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTimelineSection({required String title, required List<String> entries, required Color color}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(width: 6, height: 6, margin: const EdgeInsets.only(top: 6), decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+                const SizedBox(height: 4),
+                ...entries.map((e) => Padding(
+                      padding: const EdgeInsets.only(bottom: 2),
+                      child: Text(e, style: const TextStyle(color: Colors.black87)),
+                    )),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
