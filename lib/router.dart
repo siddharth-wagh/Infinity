@@ -12,15 +12,30 @@ import 'data/models.dart';
 import 'features/auth/login_screen.dart';
 import 'features/auth/register_screen.dart';
 import 'features/auth/forgot_password_screen.dart';
+import 'features/auth/modern_auth_screen.dart';
 import 'features/clients/clients_screen.dart';
+import 'features/clients/import_clients_screen.dart';
 import 'features/client_detail/client_profile_screen.dart';
 import 'features/client_detail/client_detail_screen.dart';
-import 'features/dashboard/nca_ebu_screen.dart';
+import 'features/dashboard/nca_ebu_screen_fixed.dart';
+import 'features/dashboard/nca_screen.dart';
+import 'features/dashboard/ebu_screen.dart';
+import 'features/dashboard/nca_ebu_selection_screen.dart';
+import 'features/dashboard/notifications_page.dart';
+import 'features/splash/splash_screen.dart';
+import 'features/broker/broker_profile_screen.dart';
+import 'features/home/mobile_home.dart';
 import 'shared/summary_card.dart';
 import 'shared/line_networth_chart.dart';
 import 'shared/pie_asset_chart.dart';
 import 'shared/task_list.dart';
 import 'shared/timeline.dart';
+import 'shared/section_card.dart';
+import 'shared/sparkline_kpi.dart';
+import 'features/dashboard/widgets/nca_widget.dart';
+import 'features/dashboard/widgets/ebu_widget.dart';
+import 'features/dashboard/widgets/notification_bell.dart';
+import 'data/notifications.dart';
 
 // Dashboard Page - Main landing page
 class DashboardPage extends ConsumerWidget {
@@ -39,14 +54,16 @@ class DashboardPage extends ConsumerWidget {
             onPressed: () => context.go('/clients'),
           ),
           IconButton(
-            icon: const Icon(Icons.notifications_active),
-            onPressed: () => context.go('/notifications'),
+            icon: const Icon(Icons.person),
+            tooltip: 'My Profile',
+            onPressed: () => context.go('/broker/profile'),
           ),
+          NotificationBell(onTap: () => context.go('/notifications')),
         ],
       ),
       body: clientsAsync.when(
         data: (clients) => _buildDashboardLayout(context, clients),
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const _DashboardShimmer(),
         error: (error, stack) => Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -70,6 +87,12 @@ class DashboardPage extends ConsumerWidget {
     );
   }
 
+  // Simple shimmer while loading
+  Widget _kpiShimmerCard() => Card(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        child: Container(height: 90, decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: Colors.grey[200])),
+      );
+
   Widget _buildDashboardLayout(BuildContext context, List<Client> clients) {
     // Compute aggregates on the fly
     final totalAum = _computeTotalAum(clients);
@@ -80,166 +103,161 @@ class DashboardPage extends ConsumerWidget {
       padding: const EdgeInsets.all(16.0),
       child: Column(
         children: [
-          // GridView with 2 columns for summary cards
-          SizedBox(
-            height: 200, // Increased height to show all cards properly
-            child: GridView.builder(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 16,
-                crossAxisSpacing: 16,
-                childAspectRatio: 1.6, // Adjusted ratio
-              ),
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: 4, // Updated to include NCA/EBU card
-              itemBuilder: (context, index) {
-                switch (index) {
-                  case 0:
-                    return SummaryCard(
-                      title: 'Total AUM',
-                      value: '₹${(totalAum / 10000000).toStringAsFixed(1)}Cr',
-                      icon: Icons.account_balance_wallet,
-                      iconColor: Colors.blue,
-                      valueColor: Colors.green,
-                    );
-                  case 1:
-                    return SummaryCard(
-                      title: 'YoY Growth',
-                      value: '${yoyGrowth.toStringAsFixed(1)}%',
-                      icon: Icons.trending_up,
-                      iconColor: yoyGrowth >= 0 ? Colors.green : Colors.red,
-                      valueColor: yoyGrowth >= 0 ? Colors.green : Colors.red,
-                    );
-                  case 2:
-                    return SummaryCard(
-                      title: 'Tasks Due',
-                      value: tasksDue.toString(),
-                      icon: Icons.task_alt,
-                      iconColor: tasksDue > 10 ? Colors.red : Colors.orange,
-                      valueColor: tasksDue > 10 ? Colors.red : Colors.orange,
-                    );
-                  case 3:
-                    return GestureDetector(
-                      onTap: () => context.go('/nca-ebu'),
-                      child: SummaryCard(
-                        title: 'NCA & EBU',
-                        value: 'Track',
-                        icon: Icons.analytics,
-                        iconColor: Colors.purple,
-                        valueColor: Colors.purple,
-                      ),
-                    );
-                  default:
-                    return const SizedBox.shrink();
-                }
+          // KPI row with sparklines (responsive)
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final isNarrow = constraints.maxWidth < 720;
+              final cards = [
+                SparklineKPI(
+                  title: 'Total AUM',
+                  value: '₹${(totalAum / 10000000).toStringAsFixed(1)}Cr',
+                  color: Colors.green,
+                  points: [for (int i = 0; i < 12; i++) (totalAum / 12) * (0.8 + (i / 60))],
+                ),
+                SparklineKPI(
+                  title: 'YoY Growth',
+                  value: '${yoyGrowth.toStringAsFixed(1)}%',
+                  color: yoyGrowth >= 0 ? Colors.green : Colors.red,
+                  points: [for (int i = 0; i < 12; i++) 8 + (i - 6) * 0.3],
+                ),
+                SparklineKPI(
+                  title: 'Tasks Due',
+                  value: tasksDue.toString(),
+                  color: Colors.orange,
+                  points: [for (int i = 0; i < 12; i++) (tasksDue / 2) + (i % 3)],
+                ),
+              ];
+              if (isNarrow) {
+                return Column(
+                  children: [
+                    for (int i = 0; i < cards.length; i++) ...[
+                      cards[i],
+                      if (i != cards.length - 1) const SizedBox(height: 12),
+                    ]
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  for (int i = 0; i < cards.length; i++) ...[
+                    Expanded(child: cards[i]),
+                    if (i != cards.length - 1) const SizedBox(width: 16),
+                  ]
+                ],
+              );
+            },
+          ),
+
+          const SizedBox(height: 16),
+          // Highlights Section
+          SectionCard(
+            title: 'Highlights',
+            subtitle: 'Birthdays and upcoming renewals this week',
+            child: LayoutBuilder(
+              builder: (context, c) {
+                final isNarrow = c.maxWidth < 720;
+                return isNarrow
+                    ? Column(
+                        children: [
+                          _buildHighlightTile(Icons.cake, 'Birthdays', '3 clients', Colors.pink),
+                          const SizedBox(height: 8),
+                          _buildHighlightTile(Icons.repeat, 'SIP Renewals', '5 due soon', Colors.blue),
+                        ],
+                      )
+                    : Row(
+                        children: [
+                          Expanded(child: _buildHighlightTile(Icons.cake, 'Birthdays', '3 clients', Colors.pink)),
+                          const SizedBox(width: 12),
+                          Expanded(child: _buildHighlightTile(Icons.repeat, 'SIP Renewals', '5 due soon', Colors.blue)),
+                        ],
+                      );
               },
             ),
           ),
           
           const SizedBox(height: 24),
           
-          // Charts row - temporary placeholder cards
-          SizedBox(
-            height: 300,
-            child: Row(
-              children: [
-                // Line Chart placeholder
-                Expanded(
-                  flex: 3,
-                  child: Card(
-                    elevation: 2,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Portfolio Growth (Aggregate)',
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          Expanded(
-                            child: Center(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.show_chart, size: 64, color: Colors.blue[300]),
-                                  const SizedBox(height: 16),
-                                  Text(
-                                    'Total Portfolio: ₹${(totalAum / 10000000).toStringAsFixed(1)}Cr',
-                                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.green,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  const Text(
-                                    'Chart implementation in progress',
-                                    style: TextStyle(color: Colors.grey),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
+          // NCA/EBU top row
+          LayoutBuilder(builder: (context, c) {
+            final isNarrow = c.maxWidth < 720;
+            final left = GestureDetector(
+              onTap: () => context.go('/nca'),
+              child: const NcaWidget(),
+            );
+            final right = GestureDetector(
+              onTap: () => context.go('/ebu'),
+              child: const EbuWidget(),
+            );
+            return isNarrow
+                ? Column(children: [left, const SizedBox(height: 12), right])
+                : Row(children: [Expanded(child: left), const SizedBox(width: 16), Expanded(child: right)]);
+          }),
+
+          const SizedBox(height: 16),
+
+          // Charts/Insights - SectionCards
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final halfWidth = (constraints.maxWidth - 16) / 2;
+              final isTight = halfWidth < 340;
+              final iconSize = isTight ? 40.0 : 56.0;
+              final titleStyle = Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.green,
+                    fontSize: isTight ? 16 : null,
+                  );
+              final growth = SectionCard(
+                title: 'Portfolio Growth (Aggregate)',
+                subtitle: 'Track how your book is growing over time',
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Icon(Icons.show_chart, size: iconSize, color: Colors.blue[300]),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Total Portfolio: ₹${(totalAum / 10000000).toStringAsFixed(1)}Cr',
+                        textAlign: TextAlign.center,
+                        style: titleStyle,
+                        softWrap: true,
                       ),
-                    ),
+                      const SizedBox(height: 8),
+                      const Text('Chart implementation in progress', style: TextStyle(color: Colors.grey)),
+                    ],
                   ),
                 ),
-                const SizedBox(width: 16),
-                // Pie Chart placeholder  
-                Expanded(
-                  flex: 2,
-                  child: Card(
-                    elevation: 2,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Asset Allocation',
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          Expanded(
-                            child: Center(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.pie_chart, size: 64, color: Colors.purple[300]),
-                                  const SizedBox(height: 16),
-                                  const Text(
-                                    'Equity: 45%',
-                                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  const Text(
-                                    'Debt: 25% • Gold: 15%',
-                                    style: TextStyle(fontSize: 14),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  const Text(
-                                    'Others: 15%',
-                                    style: TextStyle(fontSize: 14),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+              );
+              final allocation = SectionCard(
+                title: 'Asset Allocation',
+                subtitle: 'Snapshot of current model mix',
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Icon(Icons.pie_chart, size: iconSize, color: Colors.purple),
+                      const SizedBox(height: 12),
+                      const Text('Equity: 45%', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 4),
+                      const Text('Debt: 25% • Gold: 15%', style: TextStyle(fontSize: 13)),
+                      const SizedBox(height: 4),
+                      const Text('Others: 15%', style: TextStyle(fontSize: 13)),
+                    ],
                   ),
                 ),
-              ],
-            ),
+              );
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: growth),
+                  const SizedBox(width: 16),
+                  Expanded(child: allocation),
+                ],
+              );
+            },
           ),
 
           const SizedBox(height: 24),
@@ -382,6 +400,31 @@ class DashboardPage extends ConsumerWidget {
     return count;
   }
 
+  Widget _buildHighlightTile(IconData icon, String title, String subtitle, Color color) {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        color: color.withOpacity(0.06),
+        border: Border.all(color: color.withOpacity(0.25)),
+      ),
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        children: [
+          CircleAvatar(backgroundColor: color.withOpacity(0.15), child: Icon(icon, color: color)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 2),
+              Text(subtitle, style: const TextStyle(color: Colors.black54)),
+            ]),
+          ),
+          const Icon(Icons.chevron_right),
+        ],
+      ),
+    );
+  }
+
   // ROI based performance sections with message composer
   Widget _buildPerformancePanels(BuildContext context, List<Client> clients) {
     if (clients.isEmpty) return const SizedBox.shrink();
@@ -395,11 +438,10 @@ class DashboardPage extends ConsumerWidget {
     final top = items.take(3).toList();
     final bottom = items.reversed.take(3).toList();
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Card(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isNarrow = constraints.maxWidth < 900;
+        final topCard = Card(
             elevation: 2,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             child: Padding(
@@ -413,11 +455,8 @@ class DashboardPage extends ConsumerWidget {
                 ],
               ),
             ),
-          ),
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Card(
+          );
+        final needsCard = Card(
             elevation: 2,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             child: Padding(
@@ -431,9 +470,19 @@ class DashboardPage extends ConsumerWidget {
                 ],
               ),
             ),
-          ),
-        ),
-      ],
+          );
+        if (isNarrow) {
+          return Column(children: [topCard, const SizedBox(height: 16), needsCard]);
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: topCard),
+            const SizedBox(width: 16),
+            Expanded(child: needsCard),
+          ],
+        );
+      },
     );
   }
 
@@ -490,6 +539,116 @@ class _ClientPerfTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = isTop ? Colors.green : Colors.red;
+    final width = MediaQuery.of(context).size.width;
+    final isNarrow = width <= 500;
+
+    final avatar = CircleAvatar(
+      backgroundColor: Theme.of(context).colorScheme.primary,
+      child: Text(
+        client.name.isNotEmpty ? client.name[0].toUpperCase() : '?',
+        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+      ),
+    );
+
+    final info = Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            client.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'ROI: ${roi.toStringAsFixed(1)}%',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: color, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'Goals reached: ${goalsProgress.toStringAsFixed(0)}%',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
+    );
+
+    final actionsWide = Wrap(
+      spacing: 8,
+      children: [
+        TextButton.icon(
+          onPressed: () async {
+            final msg = _buildMessage();
+            await Clipboard.setData(ClipboardData(text: msg));
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Draft copied to clipboard')));
+          },
+          icon: const Icon(Icons.chat_bubble_outline),
+          label: const Text('Draft'),
+        ),
+        TextButton.icon(
+          onPressed: () async {
+            final msg = _buildMessage();
+            final uri = Uri.parse('mailto:${client.email ?? ''}?subject=Quick%20Portfolio%20Update&body=' + Uri.encodeComponent(msg));
+            await launchUrl(uri, mode: LaunchMode.externalApplication);
+          },
+          icon: const Icon(Icons.email_outlined),
+          label: const Text('Email'),
+        ),
+        TextButton.icon(
+          onPressed: () async {
+            final msg = _buildMessage();
+            final phone = (client.phone ?? '').replaceAll(RegExp('[^0-9]'), '');
+            final url = phone.isNotEmpty
+                ? 'https://wa.me/$phone?text=' + Uri.encodeComponent(msg)
+                : 'https://wa.me/?text=' + Uri.encodeComponent(msg);
+            await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+          },
+          icon: const Icon(Icons.sms),
+          label: const Text('WhatsApp'),
+        ),
+      ],
+    );
+
+    final actionsNarrow = Row(
+      children: [
+        IconButton(
+          tooltip: 'Copy Draft',
+          onPressed: () async {
+            final msg = _buildMessage();
+            await Clipboard.setData(ClipboardData(text: msg));
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Draft copied to clipboard')));
+          },
+          icon: const Icon(Icons.chat_bubble_outline),
+        ),
+        IconButton(
+          tooltip: 'Email',
+          onPressed: () async {
+            final msg = _buildMessage();
+            final uri = Uri.parse('mailto:${client.email ?? ''}?subject=Quick%20Portfolio%20Update&body=' + Uri.encodeComponent(msg));
+            await launchUrl(uri, mode: LaunchMode.externalApplication);
+          },
+          icon: const Icon(Icons.email_outlined),
+        ),
+        IconButton(
+          tooltip: 'WhatsApp',
+          onPressed: () async {
+            final msg = _buildMessage();
+            final phone = (client.phone ?? '').replaceAll(RegExp('[^0-9]'), '');
+            final url = phone.isNotEmpty
+                ? 'https://wa.me/$phone?text=' + Uri.encodeComponent(msg)
+                : 'https://wa.me/?text=' + Uri.encodeComponent(msg);
+            await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+          },
+          icon: const Icon(Icons.sms),
+        ),
+      ],
+    );
+
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
@@ -497,66 +656,58 @@ class _ClientPerfTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.3),
       ),
-      child: Row(
-        children: [
-          CircleAvatar(
-            backgroundColor: Theme.of(context).colorScheme.primary,
-            child: Text(
-              client.name.isNotEmpty ? client.name[0].toUpperCase() : '?',
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
+      child: isNarrow
+          ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(client.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                const SizedBox(height: 2),
-                Text('ROI: ${roi.toStringAsFixed(1)}%', style: TextStyle(color: color, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 2),
-                Text('Goals reached: ${goalsProgress.toStringAsFixed(0)}%', style: const TextStyle(fontWeight: FontWeight.w600)),
+                Row(children: [avatar, const SizedBox(width: 12), info]),
+                const SizedBox(height: 8),
+                actionsNarrow,
               ],
-            ),
-          ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextButton.icon(
-            onPressed: () async {
-              final msg = _buildMessage();
-              await Clipboard.setData(ClipboardData(text: msg));
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Draft copied to clipboard')));
-            },
-            icon: const Icon(Icons.chat_bubble_outline),
-                label: const Text('Draft'),
-              ),
-              const SizedBox(width: 8),
-              TextButton.icon(
-                onPressed: () async {
-                  final msg = _buildMessage();
-                  final uri = Uri.parse('mailto:${client.email ?? ''}?subject=Quick%20Portfolio%20Update&body=' + Uri.encodeComponent(msg));
-                  await launchUrl(uri, mode: LaunchMode.externalApplication);
-                },
-                icon: const Icon(Icons.email_outlined),
-                label: const Text('Email'),
-              ),
-              const SizedBox(width: 8),
-              TextButton.icon(
-                onPressed: () async {
-                  final msg = _buildMessage();
-                  final phone = (client.phone ?? '').replaceAll(RegExp('[^0-9]'), '');
-                  final url = phone.isNotEmpty
-                      ? 'https://wa.me/$phone?text=' + Uri.encodeComponent(msg)
-                      : 'https://wa.me/?text=' + Uri.encodeComponent(msg);
-                  await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-                },
-                icon: const Icon(Icons.sms),
-                label: const Text('WhatsApp'),
-              ),
-            ],
-          ),
+            )
+          : Row(children: [avatar, const SizedBox(width: 12), info, actionsWide]),
+    );
+  }
+
+}
+
+class _DashboardShimmer extends StatelessWidget {
+  const _DashboardShimmer();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        children: [
+          Row(children: const [
+            Expanded(child: _ShimmerBox(height: 90)),
+            SizedBox(width: 16),
+            Expanded(child: _ShimmerBox(height: 90)),
+            SizedBox(width: 16),
+            Expanded(child: _ShimmerBox(height: 90)),
+          ]),
+          const SizedBox(height: 16),
+          const _ShimmerBox(height: 220),
+          const SizedBox(height: 16),
+          const _ShimmerBox(height: 220),
         ],
+      ),
+    );
+  }
+}
+
+class _ShimmerBox extends StatelessWidget {
+  final double height;
+  const _ShimmerBox({required this.height});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: height,
+      decoration: BoxDecoration(
+        color: Colors.grey[200],
+        borderRadius: BorderRadius.circular(12),
       ),
     );
   }
@@ -1081,17 +1232,24 @@ class ClientDetailPage extends ConsumerWidget {
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/',
-    redirect: (context, state) {
-      // In mock mode, always allow navigation
-      if (state.matchedLocation == '/') return '/dashboard';
-      return null;
-    },
     routes: [
+      // Splash
+      GoRoute(
+        path: '/',
+        name: 'splash',
+        builder: (context, state) => const SplashScreen(),
+      ),
+      // Mobile home (bottom navigation)
+      GoRoute(
+        path: '/home',
+        name: 'home',
+        builder: (context, state) => const MobileHomePage(),
+      ),
       // Auth routes
       GoRoute(
         path: '/login',
         name: 'login',
-        builder: (context, state) => const LoginScreen(),
+        builder: (context, state) => const ModernAuthScreen(),
       ),
       GoRoute(
         path: '/register',
@@ -1106,25 +1264,30 @@ final routerProvider = Provider<GoRouter>((ref) {
       
       // App routes
       GoRoute(
-        path: '/',
-        name: 'root',
-        redirect: (_, __) => '/dashboard',
-      ),
-      GoRoute(
         path: '/dashboard',
         name: 'dashboard',
         builder: (context, state) => const DashboardPage(),
       ),
-      // Simple notifications trigger page (mock)
+      GoRoute(
+        path: '/broker/profile',
+        name: 'broker-profile',
+        builder: (context, state) => const BrokerProfileScreen(),
+      ),
+      // Notifications list (in-memory)
       GoRoute(
         path: '/notifications',
         name: 'notifications',
-        builder: (context, state) => const _NotificationsMockPage(),
+        builder: (context, state) => const NotificationsPage(),
       ),
       GoRoute(
         path: '/clients',
         name: 'clients',
         builder: (context, state) => const ClientsScreen(),
+      ),
+      GoRoute(
+        path: '/clients/import',
+        name: 'import-clients',
+        builder: (context, state) => const ImportClientsScreen(),
       ),
       GoRoute(
         path: '/clients/new',
@@ -1155,9 +1318,36 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
       ),
     GoRoute(
-      path: '/nca-ebu',
+      path: '/nca-ebu-selection',
+      name: 'nca-ebu-selection',
+      builder: (context, state) {
+        return const NcaEbuSelectionScreen();
+      },
+    ),
+    GoRoute(
+      path: '/nca',
+      name: 'nca',
+      builder: (context, state) {
+        // Force refresh of data when navigating directly to NCA screen
+        return const NcaScreen();
+      },
+    ),
+    GoRoute(
+      path: '/ebu',
+      name: 'ebu',
+      builder: (context, state) {
+        // Force refresh of data when navigating directly to EBU screen
+        return const EbuScreen();
+      },
+    ),
+    GoRoute(
+      path: '/nca-ebu/:tab',
       name: 'nca-ebu',
-      builder: (context, state) => const NcaEbuScreen(),
+      builder: (context, state) {
+        final tab = int.tryParse(state.pathParameters['tab'] ?? '0') ?? 0;
+        final entry = state.extra;
+        return NcaEbuScreen(initialTabIndex: tab);
+      },
     ),
   ],
 );
@@ -1305,8 +1495,8 @@ class _NotificationsMockPage extends ConsumerWidget {
             const SizedBox(height: 12),
             LayoutBuilder(
               builder: (context, constraints) {
-                final isWide = constraints.maxWidth > 900;
-                final perRow = isWide ? 3 : 1;
+                final w = constraints.maxWidth;
+                final perRow = w < 420 ? 1 : (w < 800 ? 2 : 3);
                 final tiles = clients.map((c) => _reminderCard(context, c, type)).toList();
                 return GridView.builder(
                   itemCount: tiles.length,
@@ -1316,7 +1506,7 @@ class _NotificationsMockPage extends ConsumerWidget {
                     crossAxisCount: perRow,
                     mainAxisSpacing: 12,
                     crossAxisSpacing: 12,
-                    childAspectRatio: isWide ? 3.6 : 3.0,
+                    childAspectRatio: w < 420 ? 2.6 : (w < 800 ? 3.0 : 3.4),
                   ),
                   itemBuilder: (_, i) => tiles[i],
                 );
@@ -1353,51 +1543,74 @@ class _NotificationsMockPage extends ConsumerWidget {
         borderRadius: BorderRadius.circular(10),
         color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.3),
       ),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 20,
-            child: Text(c.name.isNotEmpty ? c.name[0].toUpperCase() : '?'),
-          ),
+      child: LayoutBuilder(builder: (context, constraints) {
+        final narrow = constraints.maxWidth < 420;
+        final left = [
+          CircleAvatar(radius: 20, child: Text(c.name.isNotEmpty ? c.name[0].toUpperCase() : '?')),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(c.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
                 const SizedBox(height: 4),
-                Text(
-                  _subtitleForType(type, c),
-                  style: const TextStyle(fontSize: 12, color: Colors.black54),
-                ),
+                Text(_subtitleForType(type, c), style: const TextStyle(fontSize: 12, color: Colors.black54)),
               ],
             ),
           ),
-          Wrap(
-            spacing: 8,
-            children: [
-              ElevatedButton.icon(
-                onPressed: () async {
-                  await Clipboard.setData(ClipboardData(text: msg));
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Draft copied')));
-                },
-                icon: const Icon(Icons.chat_bubble_outline, size: 16),
-                label: const Text('Draft'),
-              ),
-              OutlinedButton.icon(
-                onPressed: () => launchUrl(emailUri, mode: LaunchMode.externalApplication),
-                icon: const Icon(Icons.email_outlined, size: 16),
-                label: const Text('Email'),
-              ),
-              OutlinedButton.icon(
-                onPressed: () => launchUrl(Uri.parse(waUrl), mode: LaunchMode.externalApplication),
-                icon: const Icon(Icons.sms, size: 16),
-                label: const Text('WhatsApp'),
-              ),
-            ],
-          ),
-        ],
-      ),
+        ];
+
+        final actionsWide = Wrap(
+          spacing: 8,
+          children: [
+            ElevatedButton.icon(
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: msg));
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Draft copied')));
+              },
+              icon: const Icon(Icons.chat_bubble_outline, size: 16),
+              label: const Text('Draft'),
+            ),
+            OutlinedButton.icon(
+              onPressed: () => launchUrl(emailUri, mode: LaunchMode.externalApplication),
+              icon: const Icon(Icons.email_outlined, size: 16),
+              label: const Text('Email'),
+            ),
+            OutlinedButton.icon(
+              onPressed: () => launchUrl(Uri.parse(waUrl), mode: LaunchMode.externalApplication),
+              icon: const Icon(Icons.sms, size: 16),
+              label: const Text('WhatsApp'),
+            ),
+          ],
+        );
+
+        final actionsNarrow = Row(
+          children: [
+            IconButton(
+              tooltip: 'Copy Draft',
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: msg));
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Draft copied')));
+              },
+              icon: const Icon(Icons.chat_bubble_outline),
+            ),
+            IconButton(
+              tooltip: 'Email',
+              onPressed: () => launchUrl(emailUri, mode: LaunchMode.externalApplication),
+              icon: const Icon(Icons.email_outlined),
+            ),
+            IconButton(
+              tooltip: 'WhatsApp',
+              onPressed: () => launchUrl(Uri.parse(waUrl), mode: LaunchMode.externalApplication),
+              icon: const Icon(Icons.sms),
+            ),
+          ],
+        );
+
+        return narrow
+            ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Row(children: left), const SizedBox(height: 8), actionsNarrow])
+            : Row(children: [...left, actionsWide]);
+      }),
     );
   }
 

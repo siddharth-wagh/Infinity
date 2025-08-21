@@ -33,6 +33,9 @@ class _ClientProfileScreenState extends ConsumerState<ClientProfileScreen> {
   final _panController = TextEditingController();
   final _sipAmountController = TextEditingController();
   final _aumController = TextEditingController();
+  final _areaController = TextEditingController();
+  final _sourceController = TextEditingController();
+  final _sourcedByController = TextEditingController();
   
   // Form values
   DateTime? _dateOfBirth;
@@ -61,6 +64,9 @@ class _ClientProfileScreenState extends ConsumerState<ClientProfileScreen> {
     _panController.dispose();
     _sipAmountController.dispose();
     _aumController.dispose();
+    _areaController.dispose();
+    _sourceController.dispose();
+    _sourcedByController.dispose();
     super.dispose();
   }
 
@@ -87,6 +93,9 @@ class _ClientProfileScreenState extends ConsumerState<ClientProfileScreen> {
       if (client.aum != null) _aumController.text = client.aum!.toString();
       if (client.dateOfBirth != null) _dateOfBirth = client.dateOfBirth;
       if (client.newsletterOptIn != null) _newsletterOptIn = client.newsletterOptIn!;
+      if (client.area != null) _areaController.text = client.area!;
+      if (client.source != null) _sourceController.text = client.source!;
+      if (client.sourcedBy != null) _sourcedByController.text = client.sourcedBy!;
       
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -124,6 +133,9 @@ class _ClientProfileScreenState extends ConsumerState<ClientProfileScreen> {
         panNumber: _panController.text.isEmpty ? null : _panController.text,
         sipAmount: _sipAmountController.text.isEmpty ? null : double.parse(_sipAmountController.text),
         aum: _aumController.text.isEmpty ? null : double.parse(_aumController.text),
+        area: _areaController.text.isEmpty ? null : _areaController.text,
+        source: _sourceController.text.isEmpty ? null : _sourceController.text,
+        sourcedBy: _sourcedByController.text.isEmpty ? null : _sourcedByController.text,
         dateOfBirth: _dateOfBirth,
         newsletterOptIn: _newsletterOptIn,
         netWorthHistory: const [], // Will be populated separately
@@ -211,7 +223,67 @@ class _ClientProfileScreenState extends ConsumerState<ClientProfileScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Basic Information Section
+                    // Financial Information Section (moved to top)
+                    _buildSectionHeader('Financial Information'),
+                    
+                    // Risk Profile Dropdown
+                    DropdownButtonFormField<String>(
+                      value: _riskProfile,
+                      decoration: const InputDecoration(
+                        labelText: 'Risk Profile',
+                        prefixIcon: Icon(Icons.trending_up),
+                        border: OutlineInputBorder(),
+                      ),
+                      items: const [
+                        DropdownMenuItem(value: 'Conservative', child: Text('Conservative')),
+                        DropdownMenuItem(value: 'Moderate', child: Text('Moderate')),
+                        DropdownMenuItem(value: 'Aggressive', child: Text('Aggressive')),
+                      ],
+                      onChanged: (value) {
+                        if (value != null) {
+                          setState(() {
+                            _riskProfile = value;
+                          });
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    
+                    // Investment Information Section
+                    _buildSectionHeader('Investment Information'),
+                    _buildTextField(
+                      controller: _sipAmountController,
+                      label: 'SIP Amount',
+                      icon: Icons.currency_rupee,
+                      keyboardType: TextInputType.number,
+                    ),
+                    const SizedBox(height: 16),
+                    _buildTextField(
+                      controller: _aumController,
+                      label: 'AUM',
+                      icon: Icons.account_balance_wallet,
+                      keyboardType: TextInputType.number,
+                    ),
+                    const SizedBox(height: 16),
+                    
+                    // ID Documents Section
+                    _buildSectionHeader('ID Documents'),
+                    _buildTextField(
+                      controller: _aadhaarController,
+                      label: 'Aadhaar Number',
+                      icon: Icons.badge,
+                      keyboardType: TextInputType.number,
+                    ),
+                    const SizedBox(height: 16),
+                    _buildTextField(
+                      controller: _panController,
+                      label: 'PAN Number',
+                      icon: Icons.credit_card,
+                      textCapitalization: TextCapitalization.characters,
+                    ),
+                    const SizedBox(height: 16),
+                    
+                    // Basic Information Section (moved below financial)
                     _buildSectionHeader('Basic Information'),
                     _buildTextField(
                       controller: _nameController,
@@ -274,7 +346,29 @@ class _ClientProfileScreenState extends ConsumerState<ClientProfileScreen> {
                     ),
                     const SizedBox(height: 16),
                     
-                    // Contact Information Section
+                    // Client Source Information
+                    _buildSectionHeader('Client Source Information'),
+                    _buildTextField(
+                      controller: _areaController,
+                      label: 'Area',
+                      icon: Icons.location_on,
+                    ),
+                    const SizedBox(height: 16),
+                    _buildTextField(
+                      controller: _sourceController,
+                      label: 'Source',
+                      icon: Icons.source,
+                      hint: 'Natural market, business club, social club, referral, etc.',
+                    ),
+                    const SizedBox(height: 16),
+                    _buildTextField(
+                      controller: _sourcedByController,
+                      label: 'Sourced By',
+                      icon: Icons.person_outline,
+                    ),
+                    const SizedBox(height: 16),
+                    
+                    // Contact Information Section (moved below)
                     _buildSectionHeader('Contact Information'),
                     _buildTextField(
                       controller: _emailController,
@@ -295,66 +389,6 @@ class _ClientProfileScreenState extends ConsumerState<ClientProfileScreen> {
                       label: 'Address',
                       icon: Icons.home,
                       maxLines: 3,
-                    ),
-                    const SizedBox(height: 16),
-                    
-                    // Financial Information Section
-                    _buildSectionHeader('Financial Information'),
-                    
-                    // Risk Profile Dropdown
-                    DropdownButtonFormField<String>(
-                      value: _riskProfile,
-                      decoration: const InputDecoration(
-                        labelText: 'Risk Profile',
-                        prefixIcon: Icon(Icons.trending_up),
-                        border: OutlineInputBorder(),
-                      ),
-                      items: const [
-                        DropdownMenuItem(value: 'Conservative', child: Text('Conservative')),
-                        DropdownMenuItem(value: 'Moderate', child: Text('Moderate')),
-                        DropdownMenuItem(value: 'Aggressive', child: Text('Aggressive')),
-                      ],
-                      onChanged: (value) {
-                        if (value != null) {
-                          setState(() {
-                            _riskProfile = value;
-                          });
-                        }
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    
-                    // ID Documents Section
-                    _buildSectionHeader('ID Documents'),
-                    _buildTextField(
-                      controller: _aadhaarController,
-                      label: 'Aadhaar Number',
-                      icon: Icons.badge,
-                      keyboardType: TextInputType.number,
-                    ),
-                    const SizedBox(height: 16),
-                    _buildTextField(
-                      controller: _panController,
-                      label: 'PAN Number',
-                      icon: Icons.credit_card,
-                      textCapitalization: TextCapitalization.characters,
-                    ),
-                    const SizedBox(height: 16),
-                    
-                    // Investment Information Section
-                    _buildSectionHeader('Investment Information'),
-                    _buildTextField(
-                      controller: _sipAmountController,
-                      label: 'SIP Amount (₹)',
-                      icon: Icons.currency_rupee,
-                      keyboardType: TextInputType.number,
-                    ),
-                    const SizedBox(height: 16),
-                    _buildTextField(
-                      controller: _aumController,
-                      label: 'AUM (₹)',
-                      icon: Icons.account_balance_wallet,
-                      keyboardType: TextInputType.number,
                     ),
                     const SizedBox(height: 16),
                     
@@ -417,6 +451,7 @@ class _ClientProfileScreenState extends ConsumerState<ClientProfileScreen> {
     int maxLines = 1,
     String? Function(String?)? validator,
     TextCapitalization textCapitalization = TextCapitalization.none,
+    String? hint,
   }) {
     return TextFormField(
       controller: controller,
@@ -424,6 +459,7 @@ class _ClientProfileScreenState extends ConsumerState<ClientProfileScreen> {
         labelText: label,
         prefixIcon: Icon(icon),
         border: const OutlineInputBorder(),
+        hintText: hint,
       ),
       keyboardType: keyboardType,
       maxLines: maxLines,

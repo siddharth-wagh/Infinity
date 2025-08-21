@@ -622,7 +622,7 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
                             child: TextFormField(
                               controller: amountController,
                               decoration: const InputDecoration(
-                                labelText: 'Amount (₹)',
+                                labelText: 'Amount',
                                 border: OutlineInputBorder(),
                               ),
                               keyboardType: TextInputType.number,
@@ -794,7 +794,7 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
                       TextFormField(
                         controller: targetAmountController,
                         decoration: const InputDecoration(
-                          labelText: 'Target Amount (₹)',
+                          labelText: 'Target Amount',
                           border: OutlineInputBorder(),
                         ),
                         keyboardType: TextInputType.number,
@@ -814,7 +814,7 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
                       TextFormField(
                         controller: currentAmountController,
                         decoration: const InputDecoration(
-                          labelText: 'Current Amount (₹)',
+                          labelText: 'Current Amount',
                           border: OutlineInputBorder(),
                         ),
                         keyboardType: TextInputType.number,
@@ -990,7 +990,7 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
                       TextFormField(
                         controller: targetAmountController,
                         decoration: const InputDecoration(
-                          labelText: 'Target Amount (₹)',
+                          labelText: 'Target Amount',
                           border: OutlineInputBorder(),
                         ),
                         keyboardType: TextInputType.number,
@@ -1010,7 +1010,7 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
                       TextFormField(
                         controller: currentAmountController,
                         decoration: const InputDecoration(
-                          labelText: 'Current Amount (₹)',
+                          labelText: 'Current Amount',
                           border: OutlineInputBorder(),
                         ),
                         keyboardType: TextInputType.number,

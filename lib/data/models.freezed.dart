@@ -1168,6 +1168,12 @@ mixin _$Task {
   String get title => throw _privateConstructorUsedError;
   String get dueDate => throw _privateConstructorUsedError;
   TaskStatus get status => throw _privateConstructorUsedError;
+  String? get clientName => throw _privateConstructorUsedError;
+  double? get amount => throw _privateConstructorUsedError;
+  String? get remark => throw _privateConstructorUsedError;
+  String? get closingDate => throw _privateConstructorUsedError;
+  String? get businessOpportunity => throw _privateConstructorUsedError;
+  TaskPriority get priority => throw _privateConstructorUsedError;
 
   /// Serializes this Task to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -1183,7 +1189,18 @@ abstract class $TaskCopyWith<$Res> {
   factory $TaskCopyWith(Task value, $Res Function(Task) then) =
       _$TaskCopyWithImpl<$Res, Task>;
   @useResult
-  $Res call({String id, String title, String dueDate, TaskStatus status});
+  $Res call({
+    String id,
+    String title,
+    String dueDate,
+    TaskStatus status,
+    String? clientName,
+    double? amount,
+    String? remark,
+    String? closingDate,
+    String? businessOpportunity,
+    TaskPriority priority,
+  });
 }
 
 /// @nodoc
@@ -1205,6 +1222,12 @@ class _$TaskCopyWithImpl<$Res, $Val extends Task>
     Object? title = null,
     Object? dueDate = null,
     Object? status = null,
+    Object? clientName = freezed,
+    Object? amount = freezed,
+    Object? remark = freezed,
+    Object? closingDate = freezed,
+    Object? businessOpportunity = freezed,
+    Object? priority = null,
   }) {
     return _then(
       _value.copyWith(
@@ -1224,6 +1247,30 @@ class _$TaskCopyWithImpl<$Res, $Val extends Task>
                 ? _value.status
                 : status // ignore: cast_nullable_to_non_nullable
                       as TaskStatus,
+            clientName: freezed == clientName
+                ? _value.clientName
+                : clientName // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            amount: freezed == amount
+                ? _value.amount
+                : amount // ignore: cast_nullable_to_non_nullable
+                      as double?,
+            remark: freezed == remark
+                ? _value.remark
+                : remark // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            closingDate: freezed == closingDate
+                ? _value.closingDate
+                : closingDate // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            businessOpportunity: freezed == businessOpportunity
+                ? _value.businessOpportunity
+                : businessOpportunity // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            priority: null == priority
+                ? _value.priority
+                : priority // ignore: cast_nullable_to_non_nullable
+                      as TaskPriority,
           )
           as $Val,
     );
@@ -1238,7 +1285,18 @@ abstract class _$$TaskImplCopyWith<$Res> implements $TaskCopyWith<$Res> {
   ) = __$$TaskImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({String id, String title, String dueDate, TaskStatus status});
+  $Res call({
+    String id,
+    String title,
+    String dueDate,
+    TaskStatus status,
+    String? clientName,
+    double? amount,
+    String? remark,
+    String? closingDate,
+    String? businessOpportunity,
+    TaskPriority priority,
+  });
 }
 
 /// @nodoc
@@ -1257,6 +1315,12 @@ class __$$TaskImplCopyWithImpl<$Res>
     Object? title = null,
     Object? dueDate = null,
     Object? status = null,
+    Object? clientName = freezed,
+    Object? amount = freezed,
+    Object? remark = freezed,
+    Object? closingDate = freezed,
+    Object? businessOpportunity = freezed,
+    Object? priority = null,
   }) {
     return _then(
       _$TaskImpl(
@@ -1276,6 +1340,30 @@ class __$$TaskImplCopyWithImpl<$Res>
             ? _value.status
             : status // ignore: cast_nullable_to_non_nullable
                   as TaskStatus,
+        clientName: freezed == clientName
+            ? _value.clientName
+            : clientName // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        amount: freezed == amount
+            ? _value.amount
+            : amount // ignore: cast_nullable_to_non_nullable
+                  as double?,
+        remark: freezed == remark
+            ? _value.remark
+            : remark // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        closingDate: freezed == closingDate
+            ? _value.closingDate
+            : closingDate // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        businessOpportunity: freezed == businessOpportunity
+            ? _value.businessOpportunity
+            : businessOpportunity // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        priority: null == priority
+            ? _value.priority
+            : priority // ignore: cast_nullable_to_non_nullable
+                  as TaskPriority,
       ),
     );
   }
@@ -1289,6 +1377,12 @@ class _$TaskImpl implements _Task {
     required this.title,
     required this.dueDate,
     required this.status,
+    this.clientName,
+    this.amount,
+    this.remark,
+    this.closingDate,
+    this.businessOpportunity,
+    this.priority = TaskPriority.p1,
   });
 
   factory _$TaskImpl.fromJson(Map<String, dynamic> json) =>
@@ -1302,10 +1396,23 @@ class _$TaskImpl implements _Task {
   final String dueDate;
   @override
   final TaskStatus status;
+  @override
+  final String? clientName;
+  @override
+  final double? amount;
+  @override
+  final String? remark;
+  @override
+  final String? closingDate;
+  @override
+  final String? businessOpportunity;
+  @override
+  @JsonKey()
+  final TaskPriority priority;
 
   @override
   String toString() {
-    return 'Task(id: $id, title: $title, dueDate: $dueDate, status: $status)';
+    return 'Task(id: $id, title: $title, dueDate: $dueDate, status: $status, clientName: $clientName, amount: $amount, remark: $remark, closingDate: $closingDate, businessOpportunity: $businessOpportunity, priority: $priority)';
   }
 
   @override
@@ -1316,12 +1423,34 @@ class _$TaskImpl implements _Task {
             (identical(other.id, id) || other.id == id) &&
             (identical(other.title, title) || other.title == title) &&
             (identical(other.dueDate, dueDate) || other.dueDate == dueDate) &&
-            (identical(other.status, status) || other.status == status));
+            (identical(other.status, status) || other.status == status) &&
+            (identical(other.clientName, clientName) ||
+                other.clientName == clientName) &&
+            (identical(other.amount, amount) || other.amount == amount) &&
+            (identical(other.remark, remark) || other.remark == remark) &&
+            (identical(other.closingDate, closingDate) ||
+                other.closingDate == closingDate) &&
+            (identical(other.businessOpportunity, businessOpportunity) ||
+                other.businessOpportunity == businessOpportunity) &&
+            (identical(other.priority, priority) ||
+                other.priority == priority));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode => Object.hash(runtimeType, id, title, dueDate, status);
+  int get hashCode => Object.hash(
+    runtimeType,
+    id,
+    title,
+    dueDate,
+    status,
+    clientName,
+    amount,
+    remark,
+    closingDate,
+    businessOpportunity,
+    priority,
+  );
 
   /// Create a copy of Task
   /// with the given fields replaced by the non-null parameter values.
@@ -1343,6 +1472,12 @@ abstract class _Task implements Task {
     required final String title,
     required final String dueDate,
     required final TaskStatus status,
+    final String? clientName,
+    final double? amount,
+    final String? remark,
+    final String? closingDate,
+    final String? businessOpportunity,
+    final TaskPriority priority,
   }) = _$TaskImpl;
 
   factory _Task.fromJson(Map<String, dynamic> json) = _$TaskImpl.fromJson;
@@ -1355,6 +1490,18 @@ abstract class _Task implements Task {
   String get dueDate;
   @override
   TaskStatus get status;
+  @override
+  String? get clientName;
+  @override
+  double? get amount;
+  @override
+  String? get remark;
+  @override
+  String? get closingDate;
+  @override
+  String? get businessOpportunity;
+  @override
+  TaskPriority get priority;
 
   /// Create a copy of Task
   /// with the given fields replaced by the non-null parameter values.
@@ -2768,7 +2915,18 @@ mixin _$NCA {
   String get clientId => throw _privateConstructorUsedError;
   DateTime get date => throw _privateConstructorUsedError;
   double get amount => throw _privateConstructorUsedError;
-  String? get product => throw _privateConstructorUsedError;
+  String? get month => throw _privateConstructorUsedError;
+  String? get process => throw _privateConstructorUsedError;
+  String? get productType => throw _privateConstructorUsedError;
+  String? get taskType => throw _privateConstructorUsedError;
+  String? get taskDescription => throw _privateConstructorUsedError;
+  String? get taskMedium => throw _privateConstructorUsedError;
+  String? get remark => throw _privateConstructorUsedError;
+  DateTime? get closingDate => throw _privateConstructorUsedError;
+  DateTime? get dueDate => throw _privateConstructorUsedError;
+  int? get turnaroundTime => throw _privateConstructorUsedError; // TAT in days
+  String? get product =>
+      throw _privateConstructorUsedError; // For backward compatibility
   String? get notes => throw _privateConstructorUsedError;
 
   /// Serializes this NCA to a JSON map.
@@ -2790,6 +2948,16 @@ abstract class $NCACopyWith<$Res> {
     String clientId,
     DateTime date,
     double amount,
+    String? month,
+    String? process,
+    String? productType,
+    String? taskType,
+    String? taskDescription,
+    String? taskMedium,
+    String? remark,
+    DateTime? closingDate,
+    DateTime? dueDate,
+    int? turnaroundTime,
     String? product,
     String? notes,
   });
@@ -2813,6 +2981,16 @@ class _$NCACopyWithImpl<$Res, $Val extends NCA> implements $NCACopyWith<$Res> {
     Object? clientId = null,
     Object? date = null,
     Object? amount = null,
+    Object? month = freezed,
+    Object? process = freezed,
+    Object? productType = freezed,
+    Object? taskType = freezed,
+    Object? taskDescription = freezed,
+    Object? taskMedium = freezed,
+    Object? remark = freezed,
+    Object? closingDate = freezed,
+    Object? dueDate = freezed,
+    Object? turnaroundTime = freezed,
     Object? product = freezed,
     Object? notes = freezed,
   }) {
@@ -2834,6 +3012,46 @@ class _$NCACopyWithImpl<$Res, $Val extends NCA> implements $NCACopyWith<$Res> {
                 ? _value.amount
                 : amount // ignore: cast_nullable_to_non_nullable
                       as double,
+            month: freezed == month
+                ? _value.month
+                : month // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            process: freezed == process
+                ? _value.process
+                : process // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            productType: freezed == productType
+                ? _value.productType
+                : productType // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            taskType: freezed == taskType
+                ? _value.taskType
+                : taskType // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            taskDescription: freezed == taskDescription
+                ? _value.taskDescription
+                : taskDescription // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            taskMedium: freezed == taskMedium
+                ? _value.taskMedium
+                : taskMedium // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            remark: freezed == remark
+                ? _value.remark
+                : remark // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            closingDate: freezed == closingDate
+                ? _value.closingDate
+                : closingDate // ignore: cast_nullable_to_non_nullable
+                      as DateTime?,
+            dueDate: freezed == dueDate
+                ? _value.dueDate
+                : dueDate // ignore: cast_nullable_to_non_nullable
+                      as DateTime?,
+            turnaroundTime: freezed == turnaroundTime
+                ? _value.turnaroundTime
+                : turnaroundTime // ignore: cast_nullable_to_non_nullable
+                      as int?,
             product: freezed == product
                 ? _value.product
                 : product // ignore: cast_nullable_to_non_nullable
@@ -2859,6 +3077,16 @@ abstract class _$$NCAImplCopyWith<$Res> implements $NCACopyWith<$Res> {
     String clientId,
     DateTime date,
     double amount,
+    String? month,
+    String? process,
+    String? productType,
+    String? taskType,
+    String? taskDescription,
+    String? taskMedium,
+    String? remark,
+    DateTime? closingDate,
+    DateTime? dueDate,
+    int? turnaroundTime,
     String? product,
     String? notes,
   });
@@ -2879,6 +3107,16 @@ class __$$NCAImplCopyWithImpl<$Res> extends _$NCACopyWithImpl<$Res, _$NCAImpl>
     Object? clientId = null,
     Object? date = null,
     Object? amount = null,
+    Object? month = freezed,
+    Object? process = freezed,
+    Object? productType = freezed,
+    Object? taskType = freezed,
+    Object? taskDescription = freezed,
+    Object? taskMedium = freezed,
+    Object? remark = freezed,
+    Object? closingDate = freezed,
+    Object? dueDate = freezed,
+    Object? turnaroundTime = freezed,
     Object? product = freezed,
     Object? notes = freezed,
   }) {
@@ -2900,6 +3138,46 @@ class __$$NCAImplCopyWithImpl<$Res> extends _$NCACopyWithImpl<$Res, _$NCAImpl>
             ? _value.amount
             : amount // ignore: cast_nullable_to_non_nullable
                   as double,
+        month: freezed == month
+            ? _value.month
+            : month // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        process: freezed == process
+            ? _value.process
+            : process // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        productType: freezed == productType
+            ? _value.productType
+            : productType // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        taskType: freezed == taskType
+            ? _value.taskType
+            : taskType // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        taskDescription: freezed == taskDescription
+            ? _value.taskDescription
+            : taskDescription // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        taskMedium: freezed == taskMedium
+            ? _value.taskMedium
+            : taskMedium // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        remark: freezed == remark
+            ? _value.remark
+            : remark // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        closingDate: freezed == closingDate
+            ? _value.closingDate
+            : closingDate // ignore: cast_nullable_to_non_nullable
+                  as DateTime?,
+        dueDate: freezed == dueDate
+            ? _value.dueDate
+            : dueDate // ignore: cast_nullable_to_non_nullable
+                  as DateTime?,
+        turnaroundTime: freezed == turnaroundTime
+            ? _value.turnaroundTime
+            : turnaroundTime // ignore: cast_nullable_to_non_nullable
+                  as int?,
         product: freezed == product
             ? _value.product
             : product // ignore: cast_nullable_to_non_nullable
@@ -2921,6 +3199,16 @@ class _$NCAImpl implements _NCA {
     required this.clientId,
     required this.date,
     required this.amount,
+    this.month,
+    this.process,
+    this.productType,
+    this.taskType,
+    this.taskDescription,
+    this.taskMedium,
+    this.remark,
+    this.closingDate,
+    this.dueDate,
+    this.turnaroundTime,
     this.product,
     this.notes,
   });
@@ -2937,13 +3225,35 @@ class _$NCAImpl implements _NCA {
   @override
   final double amount;
   @override
+  final String? month;
+  @override
+  final String? process;
+  @override
+  final String? productType;
+  @override
+  final String? taskType;
+  @override
+  final String? taskDescription;
+  @override
+  final String? taskMedium;
+  @override
+  final String? remark;
+  @override
+  final DateTime? closingDate;
+  @override
+  final DateTime? dueDate;
+  @override
+  final int? turnaroundTime;
+  // TAT in days
+  @override
   final String? product;
+  // For backward compatibility
   @override
   final String? notes;
 
   @override
   String toString() {
-    return 'NCA(id: $id, clientId: $clientId, date: $date, amount: $amount, product: $product, notes: $notes)';
+    return 'NCA(id: $id, clientId: $clientId, date: $date, amount: $amount, month: $month, process: $process, productType: $productType, taskType: $taskType, taskDescription: $taskDescription, taskMedium: $taskMedium, remark: $remark, closingDate: $closingDate, dueDate: $dueDate, turnaroundTime: $turnaroundTime, product: $product, notes: $notes)';
   }
 
   @override
@@ -2956,14 +3266,47 @@ class _$NCAImpl implements _NCA {
                 other.clientId == clientId) &&
             (identical(other.date, date) || other.date == date) &&
             (identical(other.amount, amount) || other.amount == amount) &&
+            (identical(other.month, month) || other.month == month) &&
+            (identical(other.process, process) || other.process == process) &&
+            (identical(other.productType, productType) ||
+                other.productType == productType) &&
+            (identical(other.taskType, taskType) ||
+                other.taskType == taskType) &&
+            (identical(other.taskDescription, taskDescription) ||
+                other.taskDescription == taskDescription) &&
+            (identical(other.taskMedium, taskMedium) ||
+                other.taskMedium == taskMedium) &&
+            (identical(other.remark, remark) || other.remark == remark) &&
+            (identical(other.closingDate, closingDate) ||
+                other.closingDate == closingDate) &&
+            (identical(other.dueDate, dueDate) || other.dueDate == dueDate) &&
+            (identical(other.turnaroundTime, turnaroundTime) ||
+                other.turnaroundTime == turnaroundTime) &&
             (identical(other.product, product) || other.product == product) &&
             (identical(other.notes, notes) || other.notes == notes));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, id, clientId, date, amount, product, notes);
+  int get hashCode => Object.hash(
+    runtimeType,
+    id,
+    clientId,
+    date,
+    amount,
+    month,
+    process,
+    productType,
+    taskType,
+    taskDescription,
+    taskMedium,
+    remark,
+    closingDate,
+    dueDate,
+    turnaroundTime,
+    product,
+    notes,
+  );
 
   /// Create a copy of NCA
   /// with the given fields replaced by the non-null parameter values.
@@ -2985,6 +3328,16 @@ abstract class _NCA implements NCA {
     required final String clientId,
     required final DateTime date,
     required final double amount,
+    final String? month,
+    final String? process,
+    final String? productType,
+    final String? taskType,
+    final String? taskDescription,
+    final String? taskMedium,
+    final String? remark,
+    final DateTime? closingDate,
+    final DateTime? dueDate,
+    final int? turnaroundTime,
     final String? product,
     final String? notes,
   }) = _$NCAImpl;
@@ -3000,7 +3353,27 @@ abstract class _NCA implements NCA {
   @override
   double get amount;
   @override
-  String? get product;
+  String? get month;
+  @override
+  String? get process;
+  @override
+  String? get productType;
+  @override
+  String? get taskType;
+  @override
+  String? get taskDescription;
+  @override
+  String? get taskMedium;
+  @override
+  String? get remark;
+  @override
+  DateTime? get closingDate;
+  @override
+  DateTime? get dueDate;
+  @override
+  int? get turnaroundTime; // TAT in days
+  @override
+  String? get product; // For backward compatibility
   @override
   String? get notes;
 
@@ -3022,7 +3395,21 @@ mixin _$EBU {
   String get clientId => throw _privateConstructorUsedError;
   DateTime get date => throw _privateConstructorUsedError;
   double get amount => throw _privateConstructorUsedError;
-  String? get product => throw _privateConstructorUsedError;
+  String? get month => throw _privateConstructorUsedError;
+  String? get process => throw _privateConstructorUsedError;
+  String? get taskMedium => throw _privateConstructorUsedError;
+  String? get taskSubType => throw _privateConstructorUsedError;
+  String? get taskType => throw _privateConstructorUsedError;
+  String? get taskDescription => throw _privateConstructorUsedError;
+  String? get remark => throw _privateConstructorUsedError;
+  DateTime? get closingDate => throw _privateConstructorUsedError;
+  DateTime? get dueDate => throw _privateConstructorUsedError;
+  bool? get businessOpportunityOpened => throw _privateConstructorUsedError;
+  BusinessOpportunity? get businessOpportunityType =>
+      throw _privateConstructorUsedError;
+  EbuStatus? get status => throw _privateConstructorUsedError;
+  String? get product =>
+      throw _privateConstructorUsedError; // For backward compatibility
   String? get notes => throw _privateConstructorUsedError;
 
   /// Serializes this EBU to a JSON map.
@@ -3044,6 +3431,18 @@ abstract class $EBUCopyWith<$Res> {
     String clientId,
     DateTime date,
     double amount,
+    String? month,
+    String? process,
+    String? taskMedium,
+    String? taskSubType,
+    String? taskType,
+    String? taskDescription,
+    String? remark,
+    DateTime? closingDate,
+    DateTime? dueDate,
+    bool? businessOpportunityOpened,
+    BusinessOpportunity? businessOpportunityType,
+    EbuStatus? status,
     String? product,
     String? notes,
   });
@@ -3067,6 +3466,18 @@ class _$EBUCopyWithImpl<$Res, $Val extends EBU> implements $EBUCopyWith<$Res> {
     Object? clientId = null,
     Object? date = null,
     Object? amount = null,
+    Object? month = freezed,
+    Object? process = freezed,
+    Object? taskMedium = freezed,
+    Object? taskSubType = freezed,
+    Object? taskType = freezed,
+    Object? taskDescription = freezed,
+    Object? remark = freezed,
+    Object? closingDate = freezed,
+    Object? dueDate = freezed,
+    Object? businessOpportunityOpened = freezed,
+    Object? businessOpportunityType = freezed,
+    Object? status = freezed,
     Object? product = freezed,
     Object? notes = freezed,
   }) {
@@ -3088,6 +3499,54 @@ class _$EBUCopyWithImpl<$Res, $Val extends EBU> implements $EBUCopyWith<$Res> {
                 ? _value.amount
                 : amount // ignore: cast_nullable_to_non_nullable
                       as double,
+            month: freezed == month
+                ? _value.month
+                : month // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            process: freezed == process
+                ? _value.process
+                : process // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            taskMedium: freezed == taskMedium
+                ? _value.taskMedium
+                : taskMedium // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            taskSubType: freezed == taskSubType
+                ? _value.taskSubType
+                : taskSubType // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            taskType: freezed == taskType
+                ? _value.taskType
+                : taskType // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            taskDescription: freezed == taskDescription
+                ? _value.taskDescription
+                : taskDescription // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            remark: freezed == remark
+                ? _value.remark
+                : remark // ignore: cast_nullable_to_non_nullable
+                      as String?,
+            closingDate: freezed == closingDate
+                ? _value.closingDate
+                : closingDate // ignore: cast_nullable_to_non_nullable
+                      as DateTime?,
+            dueDate: freezed == dueDate
+                ? _value.dueDate
+                : dueDate // ignore: cast_nullable_to_non_nullable
+                      as DateTime?,
+            businessOpportunityOpened: freezed == businessOpportunityOpened
+                ? _value.businessOpportunityOpened
+                : businessOpportunityOpened // ignore: cast_nullable_to_non_nullable
+                      as bool?,
+            businessOpportunityType: freezed == businessOpportunityType
+                ? _value.businessOpportunityType
+                : businessOpportunityType // ignore: cast_nullable_to_non_nullable
+                      as BusinessOpportunity?,
+            status: freezed == status
+                ? _value.status
+                : status // ignore: cast_nullable_to_non_nullable
+                      as EbuStatus?,
             product: freezed == product
                 ? _value.product
                 : product // ignore: cast_nullable_to_non_nullable
@@ -3113,6 +3572,18 @@ abstract class _$$EBUImplCopyWith<$Res> implements $EBUCopyWith<$Res> {
     String clientId,
     DateTime date,
     double amount,
+    String? month,
+    String? process,
+    String? taskMedium,
+    String? taskSubType,
+    String? taskType,
+    String? taskDescription,
+    String? remark,
+    DateTime? closingDate,
+    DateTime? dueDate,
+    bool? businessOpportunityOpened,
+    BusinessOpportunity? businessOpportunityType,
+    EbuStatus? status,
     String? product,
     String? notes,
   });
@@ -3133,6 +3604,18 @@ class __$$EBUImplCopyWithImpl<$Res> extends _$EBUCopyWithImpl<$Res, _$EBUImpl>
     Object? clientId = null,
     Object? date = null,
     Object? amount = null,
+    Object? month = freezed,
+    Object? process = freezed,
+    Object? taskMedium = freezed,
+    Object? taskSubType = freezed,
+    Object? taskType = freezed,
+    Object? taskDescription = freezed,
+    Object? remark = freezed,
+    Object? closingDate = freezed,
+    Object? dueDate = freezed,
+    Object? businessOpportunityOpened = freezed,
+    Object? businessOpportunityType = freezed,
+    Object? status = freezed,
     Object? product = freezed,
     Object? notes = freezed,
   }) {
@@ -3154,6 +3637,54 @@ class __$$EBUImplCopyWithImpl<$Res> extends _$EBUCopyWithImpl<$Res, _$EBUImpl>
             ? _value.amount
             : amount // ignore: cast_nullable_to_non_nullable
                   as double,
+        month: freezed == month
+            ? _value.month
+            : month // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        process: freezed == process
+            ? _value.process
+            : process // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        taskMedium: freezed == taskMedium
+            ? _value.taskMedium
+            : taskMedium // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        taskSubType: freezed == taskSubType
+            ? _value.taskSubType
+            : taskSubType // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        taskType: freezed == taskType
+            ? _value.taskType
+            : taskType // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        taskDescription: freezed == taskDescription
+            ? _value.taskDescription
+            : taskDescription // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        remark: freezed == remark
+            ? _value.remark
+            : remark // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        closingDate: freezed == closingDate
+            ? _value.closingDate
+            : closingDate // ignore: cast_nullable_to_non_nullable
+                  as DateTime?,
+        dueDate: freezed == dueDate
+            ? _value.dueDate
+            : dueDate // ignore: cast_nullable_to_non_nullable
+                  as DateTime?,
+        businessOpportunityOpened: freezed == businessOpportunityOpened
+            ? _value.businessOpportunityOpened
+            : businessOpportunityOpened // ignore: cast_nullable_to_non_nullable
+                  as bool?,
+        businessOpportunityType: freezed == businessOpportunityType
+            ? _value.businessOpportunityType
+            : businessOpportunityType // ignore: cast_nullable_to_non_nullable
+                  as BusinessOpportunity?,
+        status: freezed == status
+            ? _value.status
+            : status // ignore: cast_nullable_to_non_nullable
+                  as EbuStatus?,
         product: freezed == product
             ? _value.product
             : product // ignore: cast_nullable_to_non_nullable
@@ -3175,6 +3706,18 @@ class _$EBUImpl implements _EBU {
     required this.clientId,
     required this.date,
     required this.amount,
+    this.month,
+    this.process,
+    this.taskMedium,
+    this.taskSubType,
+    this.taskType,
+    this.taskDescription,
+    this.remark,
+    this.closingDate,
+    this.dueDate,
+    this.businessOpportunityOpened,
+    this.businessOpportunityType,
+    this.status,
     this.product,
     this.notes,
   });
@@ -3191,13 +3734,38 @@ class _$EBUImpl implements _EBU {
   @override
   final double amount;
   @override
+  final String? month;
+  @override
+  final String? process;
+  @override
+  final String? taskMedium;
+  @override
+  final String? taskSubType;
+  @override
+  final String? taskType;
+  @override
+  final String? taskDescription;
+  @override
+  final String? remark;
+  @override
+  final DateTime? closingDate;
+  @override
+  final DateTime? dueDate;
+  @override
+  final bool? businessOpportunityOpened;
+  @override
+  final BusinessOpportunity? businessOpportunityType;
+  @override
+  final EbuStatus? status;
+  @override
   final String? product;
+  // For backward compatibility
   @override
   final String? notes;
 
   @override
   String toString() {
-    return 'EBU(id: $id, clientId: $clientId, date: $date, amount: $amount, product: $product, notes: $notes)';
+    return 'EBU(id: $id, clientId: $clientId, date: $date, amount: $amount, month: $month, process: $process, taskMedium: $taskMedium, taskSubType: $taskSubType, taskType: $taskType, taskDescription: $taskDescription, remark: $remark, closingDate: $closingDate, dueDate: $dueDate, businessOpportunityOpened: $businessOpportunityOpened, businessOpportunityType: $businessOpportunityType, status: $status, product: $product, notes: $notes)';
   }
 
   @override
@@ -3210,14 +3778,58 @@ class _$EBUImpl implements _EBU {
                 other.clientId == clientId) &&
             (identical(other.date, date) || other.date == date) &&
             (identical(other.amount, amount) || other.amount == amount) &&
+            (identical(other.month, month) || other.month == month) &&
+            (identical(other.process, process) || other.process == process) &&
+            (identical(other.taskMedium, taskMedium) ||
+                other.taskMedium == taskMedium) &&
+            (identical(other.taskSubType, taskSubType) ||
+                other.taskSubType == taskSubType) &&
+            (identical(other.taskType, taskType) ||
+                other.taskType == taskType) &&
+            (identical(other.taskDescription, taskDescription) ||
+                other.taskDescription == taskDescription) &&
+            (identical(other.remark, remark) || other.remark == remark) &&
+            (identical(other.closingDate, closingDate) ||
+                other.closingDate == closingDate) &&
+            (identical(other.dueDate, dueDate) || other.dueDate == dueDate) &&
+            (identical(
+                  other.businessOpportunityOpened,
+                  businessOpportunityOpened,
+                ) ||
+                other.businessOpportunityOpened == businessOpportunityOpened) &&
+            (identical(
+                  other.businessOpportunityType,
+                  businessOpportunityType,
+                ) ||
+                other.businessOpportunityType == businessOpportunityType) &&
+            (identical(other.status, status) || other.status == status) &&
             (identical(other.product, product) || other.product == product) &&
             (identical(other.notes, notes) || other.notes == notes));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, id, clientId, date, amount, product, notes);
+  int get hashCode => Object.hash(
+    runtimeType,
+    id,
+    clientId,
+    date,
+    amount,
+    month,
+    process,
+    taskMedium,
+    taskSubType,
+    taskType,
+    taskDescription,
+    remark,
+    closingDate,
+    dueDate,
+    businessOpportunityOpened,
+    businessOpportunityType,
+    status,
+    product,
+    notes,
+  );
 
   /// Create a copy of EBU
   /// with the given fields replaced by the non-null parameter values.
@@ -3239,6 +3851,18 @@ abstract class _EBU implements EBU {
     required final String clientId,
     required final DateTime date,
     required final double amount,
+    final String? month,
+    final String? process,
+    final String? taskMedium,
+    final String? taskSubType,
+    final String? taskType,
+    final String? taskDescription,
+    final String? remark,
+    final DateTime? closingDate,
+    final DateTime? dueDate,
+    final bool? businessOpportunityOpened,
+    final BusinessOpportunity? businessOpportunityType,
+    final EbuStatus? status,
     final String? product,
     final String? notes,
   }) = _$EBUImpl;
@@ -3254,7 +3878,31 @@ abstract class _EBU implements EBU {
   @override
   double get amount;
   @override
-  String? get product;
+  String? get month;
+  @override
+  String? get process;
+  @override
+  String? get taskMedium;
+  @override
+  String? get taskSubType;
+  @override
+  String? get taskType;
+  @override
+  String? get taskDescription;
+  @override
+  String? get remark;
+  @override
+  DateTime? get closingDate;
+  @override
+  DateTime? get dueDate;
+  @override
+  bool? get businessOpportunityOpened;
+  @override
+  BusinessOpportunity? get businessOpportunityType;
+  @override
+  EbuStatus? get status;
+  @override
+  String? get product; // For backward compatibility
   @override
   String? get notes;
 

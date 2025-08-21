@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../data/models.dart';
+import '../tools/retirement_calculator.dart';
+import '../tools/education_calculator.dart';
+import '../tools/surplus_calculator.dart';
+import '../../shared/section_card.dart';
+import 'package:animations/animations.dart';
 import '../../data/providers.dart';
 
 class ToolsScreen extends ConsumerStatefulWidget {
@@ -203,8 +208,71 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Tools Used'),
+        title: const Text('Tools'),
         actions: [
+          IconButton(
+            tooltip: 'Retirement Calculator',
+            icon: const Icon(Icons.calculate),
+            onPressed: () {
+              Navigator.of(context).push(
+                PageRouteBuilder(
+                  transitionDuration: const Duration(milliseconds: 350),
+                  reverseTransitionDuration: const Duration(milliseconds: 250),
+                  pageBuilder: (_, __, ___) => RetirementCalculatorScreen(clientId: widget.clientId),
+                  transitionsBuilder: (_, animation, secondary, child) {
+                    return SharedAxisTransition(
+                      animation: animation,
+                      secondaryAnimation: secondary,
+                      transitionType: SharedAxisTransitionType.scaled,
+                      child: child,
+                    );
+                  },
+                ),
+              );
+            },
+          ),
+          IconButton(
+            tooltip: 'Education Calculator',
+            icon: const Icon(Icons.school),
+            onPressed: () {
+              Navigator.of(context).push(
+                PageRouteBuilder(
+                  transitionDuration: const Duration(milliseconds: 350),
+                  reverseTransitionDuration: const Duration(milliseconds: 250),
+                  pageBuilder: (_, __, ___) => EducationCalculatorScreen(clientId: widget.clientId),
+                  transitionsBuilder: (_, animation, secondary, child) {
+                    return SharedAxisTransition(
+                      animation: animation,
+                      secondaryAnimation: secondary,
+                      transitionType: SharedAxisTransitionType.scaled,
+                      child: child,
+                    );
+                  },
+                ),
+              );
+            },
+          ),
+          IconButton(
+            tooltip: 'Cash Surplus Calculator',
+            icon: const Icon(Icons.savings),
+            onPressed: () {
+              Navigator.of(context).push(
+                PageRouteBuilder(
+                  transitionDuration: const Duration(milliseconds: 350),
+                  reverseTransitionDuration: const Duration(milliseconds: 250),
+                  pageBuilder: (_, __, ___) => SurplusCalculatorScreen(clientId: widget.clientId),
+                  transitionsBuilder: (_, animation, secondary, child) {
+                    return SharedAxisTransition(
+                      animation: animation,
+                      secondaryAnimation: secondary,
+                      transitionType: SharedAxisTransitionType.scaled,
+                      child: child,
+                    );
+                  },
+                ),
+              );
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.add),
             onPressed: _showAddToolDialog,
@@ -214,20 +282,108 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
       body: toolsAsync.when(
         data: (tools) {
           if (tools.isEmpty) {
-            return const Center(
+            return Padding(
+              padding: const EdgeInsets.all(16),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.build, size: 64, color: Colors.grey),
-                  SizedBox(height: 16),
-                  Text(
-                    'No tools used yet',
-                    style: TextStyle(fontSize: 18, color: Colors.grey),
+                  SectionCard(
+                    title: 'Plan Your Retirement',
+                    subtitle: 'Quickly estimate corpus and required savings',
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            PageRouteBuilder(
+                              transitionDuration: const Duration(milliseconds: 350),
+                              reverseTransitionDuration: const Duration(milliseconds: 250),
+                              pageBuilder: (_, __, ___) => RetirementCalculatorScreen(clientId: widget.clientId),
+                              transitionsBuilder: (_, animation, secondary, child) {
+                                return SharedAxisTransition(
+                                  animation: animation,
+                                  secondaryAnimation: secondary,
+                                  transitionType: SharedAxisTransitionType.scaled,
+                                  child: child,
+                                );
+                              },
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.calculate),
+                        label: const Text('Open Calculator'),
+                      ),
+                    ),
                   ),
-                  SizedBox(height: 8),
-                  Text(
-                    'Track which tools you use with this client',
-                    style: TextStyle(color: Colors.grey),
+                  const SizedBox(height: 16),
+                  SectionCard(
+                    title: 'Child Education Planning',
+                    subtitle: 'Plan for your child\'s education expenses',
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            PageRouteBuilder(
+                              transitionDuration: const Duration(milliseconds: 350),
+                              reverseTransitionDuration: const Duration(milliseconds: 250),
+                              pageBuilder: (_, __, ___) => EducationCalculatorScreen(clientId: widget.clientId),
+                              transitionsBuilder: (_, animation, secondary, child) {
+                                return SharedAxisTransition(
+                                  animation: animation,
+                                  secondaryAnimation: secondary,
+                                  transitionType: SharedAxisTransitionType.scaled,
+                                  child: child,
+                                );
+                              },
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.school),
+                        label: const Text('Open Calculator'),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  SectionCard(
+                    title: 'Cash Surplus Analysis',
+                    subtitle: 'Calculate your savings potential and projections',
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            PageRouteBuilder(
+                              transitionDuration: const Duration(milliseconds: 350),
+                              reverseTransitionDuration: const Duration(milliseconds: 250),
+                              pageBuilder: (_, __, ___) => SurplusCalculatorScreen(clientId: widget.clientId),
+                              transitionsBuilder: (_, animation, secondary, child) {
+                                return SharedAxisTransition(
+                                  animation: animation,
+                                  secondaryAnimation: secondary,
+                                  transitionType: SharedAxisTransitionType.scaled,
+                                  child: child,
+                                );
+                              },
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.savings),
+                        label: const Text('Open Calculator'),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  const Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.build, size: 64, color: Colors.grey),
+                        SizedBox(height: 16),
+                        Text('No tools used yet', style: TextStyle(fontSize: 18, color: Colors.grey)),
+                        SizedBox(height: 8),
+                        Text('Track which tools you use with this client', style: TextStyle(color: Colors.grey)),
+                      ],
+                    ),
                   ),
                 ],
               ),

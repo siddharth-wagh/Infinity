@@ -44,6 +44,11 @@ class _ClientsScreenState extends ConsumerState<ClientsScreen> {
             onPressed: () => ref.refresh(clientsProvider),
             tooltip: 'Refresh',
           ),
+          IconButton(
+            icon: const Icon(Icons.upload_file),
+            onPressed: () => context.go('/clients/import'),
+            tooltip: 'Import',
+          ),
         ],
       ),
       body: Column(
@@ -129,7 +134,7 @@ class _ClientsScreenState extends ConsumerState<ClientsScreen> {
                   },
                 );
               },
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const _ClientsShimmer(),
               error: (error, stack) => Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -180,7 +185,11 @@ class _ClientsScreenState extends ConsumerState<ClientsScreen> {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       elevation: 2,
       child: InkWell(
-        onTap: () => context.go('/clients/${client.id}'),
+        onTap: () {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) context.go('/clients/${client.id}');
+          });
+        },
         child: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Column(
@@ -397,6 +406,27 @@ class _ClientsScreenState extends ConsumerState<ClientsScreen> {
               child: const Text('Delete'),
             ),
           ],
+        );
+      },
+    );
+  }
+}
+
+class _ClientsShimmer extends StatelessWidget {
+  const _ClientsShimmer();
+  @override
+  Widget build(BuildContext context) {
+    return ListView.separated(
+      padding: const EdgeInsets.all(16),
+      itemCount: 8,
+      separatorBuilder: (_, __) => const SizedBox(height: 12),
+      itemBuilder: (context, index) {
+        return Container(
+          height: 76,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            color: Colors.grey[200],
+          ),
         );
       },
     );

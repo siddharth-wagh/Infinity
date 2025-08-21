@@ -1,60 +1,71 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'theme_tokens.dart';
 
 class AppTheme {
-  // Core colors as per TASK 6 requirements
-  static const Color seedColor = Color(0xFF1E293B); // Slate-800
-  static const Color accentColor = Color(0xFF0EA5E9); // Sky-500
+  // Core colors per THEME PRD
+  // Primary palette
+  static const Color primaryNavy = Color(0xFF1A237E); // Navy Blue
+  static const Color primaryTeal = Color(0xFF00695C); // Dark Teal
+
+  // Accents
+  static const Color emeraldGreen = Color(0xFF2E7D32);
+  static const Color gold = Color(0xFFFFD700);
+  static const Color skyBlue = Color(0xFF42A5F5);
+
+  // Neutrals
+  static const Color neutralLight = Color(0xFFF5F5F5);
+  static const Color neutralWarm = Color(0xFFE0E0E0);
   
   // Light theme colors
-  static const Color lightBackground = Color(0xFFF8FAFC); // Slate-50
+  static const Color lightBackground = neutralLight;
   static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightOnSurface = Color(0xFF1E293B); // Slate-800
-  static const Color lightOnSurfaceVariant = Color(0xFF64748B); // Slate-500
+  static const Color lightOnSurface = Color(0xFF1A1A1A);
+  static const Color lightOnSurfaceVariant = Color(0xFF616161);
   
   // Dark theme colors
-  static const Color darkBackground = Color(0xFF0F172A); // Slate-900
-  static const Color darkSurface = Color(0xFF1E293B); // Slate-800
-  static const Color darkOnSurface = Color(0xFFF1F5F9); // Slate-100
-  static const Color darkOnSurfaceVariant = Color(0xFF94A3B8); // Slate-400
+  static const Color darkBackground = primaryNavy; // Navy background
+  static const Color darkSurface = Color(0xFF0D2B2A); // Deep teal-ish surface
+  static const Color darkOnSurface = Color(0xFFF5F5F5);
+  static const Color darkOnSurfaceVariant = Color(0xFFBDBDBD);
 
-  // Status colors
-  static const Color successColor = Color(0xFF10B981); // Emerald-500
-  static const Color warningColor = Color(0xFFF59E0B); // Amber-500
-  static const Color errorColor = Color(0xFFEF4444); // Red-500
-  static const Color infoColor = Color(0xFF3B82F6); // Blue-500
+  // System colors per PRD
+  static const Color successColor = Color(0xFF4CAF50);
+  static const Color warningColor = Color(0xFFFFB300);
+  static const Color errorColor = Color(0xFFD32F2F);
+  static const Color infoColor = skyBlue;
 
-  // Text styles with Inter font (weights 400-700 as specified)
+  // Text styles with Inter font; headings bold, body 14, captions small, WCAG-friendly
   static TextTheme _buildTextTheme(TextTheme base, Color onSurface) {
     return base.copyWith(
       displayLarge: GoogleFonts.inter(
         fontSize: 57,
-        fontWeight: FontWeight.w400,
+        fontWeight: FontWeight.w700,
         color: onSurface,
       ),
       displayMedium: GoogleFonts.inter(
         fontSize: 45,
-        fontWeight: FontWeight.w400,
+        fontWeight: FontWeight.w700,
         color: onSurface,
       ),
       displaySmall: GoogleFonts.inter(
         fontSize: 36,
-        fontWeight: FontWeight.w400,
+        fontWeight: FontWeight.w700,
         color: onSurface,
       ),
       headlineLarge: GoogleFonts.inter(
         fontSize: 32,
-        fontWeight: FontWeight.w400,
+        fontWeight: FontWeight.w700,
         color: onSurface,
       ),
       headlineMedium: GoogleFonts.inter(
         fontSize: 28,
-        fontWeight: FontWeight.w400,
+        fontWeight: FontWeight.w700,
         color: onSurface,
       ),
       headlineSmall: GoogleFonts.inter(
         fontSize: 24,
-        fontWeight: FontWeight.w400,
+        fontWeight: FontWeight.w700,
         color: onSurface,
       ),
       titleLarge: GoogleFonts.inter(
@@ -73,7 +84,7 @@ class AppTheme {
         color: onSurface,
       ),
       bodyLarge: GoogleFonts.inter(
-        fontSize: 16,
+        fontSize: 14,
         fontWeight: FontWeight.w400,
         color: onSurface,
       ),
@@ -85,7 +96,7 @@ class AppTheme {
       bodySmall: GoogleFonts.inter(
         fontSize: 12,
         fontWeight: FontWeight.w400,
-        color: onSurface,
+        color: onSurface.withOpacity(0.8),
       ),
       labelLarge: GoogleFonts.inter(
         fontSize: 14,
@@ -110,25 +121,37 @@ class AppTheme {
     useMaterial3: true,
     brightness: Brightness.light,
     colorScheme: ColorScheme.fromSeed(
-      seedColor: seedColor,
+      seedColor: primaryNavy,
       brightness: Brightness.light,
-      primary: seedColor,
-      secondary: accentColor,
+      primary: primaryNavy,
+      secondary: skyBlue,
       surface: lightSurface,
       onSurface: lightOnSurface,
       onSurfaceVariant: lightOnSurfaceVariant,
+      background: lightBackground,
     ),
     textTheme: _buildTextTheme(ThemeData.light().textTheme, lightOnSurface),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), // As specified
+        backgroundColor: emeraldGreen,
+        foregroundColor: Colors.white,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12), // As specified
+          borderRadius: BorderRadius.circular(8),
         ),
         textStyle: GoogleFonts.inter(
           fontSize: 14,
           fontWeight: FontWeight.w500,
         ),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: primaryNavy,
+        side: const BorderSide(color: primaryNavy),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        textStyle: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500),
       ),
     ),
     cardTheme: CardThemeData(
@@ -137,6 +160,8 @@ class AppTheme {
         borderRadius: BorderRadius.circular(12),
       ),
       margin: EdgeInsets.zero,
+      color: Colors.white,
+      shadowColor: Colors.black.withOpacity(0.08),
     ),
     appBarTheme: AppBarTheme(
       backgroundColor: lightSurface,
@@ -150,8 +175,9 @@ class AppTheme {
       ),
       iconTheme: IconThemeData(color: lightOnSurface),
     ),
+    dividerTheme: const DividerThemeData(color: neutralWarm, thickness: 0.75),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
-      backgroundColor: accentColor,
+      backgroundColor: emeraldGreen,
       foregroundColor: Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
@@ -160,17 +186,31 @@ class AppTheme {
     inputDecorationTheme: InputDecorationTheme(
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: lightOnSurfaceVariant),
+        borderSide: BorderSide(color: neutralWarm),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: lightOnSurfaceVariant),
+        borderSide: BorderSide(color: neutralWarm),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: accentColor, width: 2),
+        borderSide: const BorderSide(color: emeraldGreen, width: 2),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: errorColor, width: 1.5),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: errorColor, width: 2),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    ),
+    dataTableTheme: const DataTableThemeData(
+      headingRowColor: MaterialStatePropertyAll(Color(0xFF1A237E)),
+      headingTextStyle: TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+      dataTextStyle: TextStyle(fontSize: 14),
+      dividerThickness: 0.5,
     ),
     chipTheme: ChipThemeData(
       shape: RoundedRectangleBorder(
@@ -181,6 +221,15 @@ class AppTheme {
         fontWeight: FontWeight.w500,
       ),
     ),
+    extensions: const [
+      AppTokens(
+        radiusButton: 8,
+        radiusCard: 12,
+        spacing: 8,
+        transitionFast: Duration(milliseconds: 200),
+        transitionNormal: Duration(milliseconds: 300),
+      ),
+    ],
   );
 
   // Dark theme
@@ -188,25 +237,37 @@ class AppTheme {
     useMaterial3: true,
     brightness: Brightness.dark,
     colorScheme: ColorScheme.fromSeed(
-      seedColor: seedColor,
+      seedColor: primaryNavy,
       brightness: Brightness.dark,
-      primary: seedColor,
-      secondary: accentColor,
+      primary: primaryNavy,
+      secondary: skyBlue,
       surface: darkSurface,
       onSurface: darkOnSurface,
       onSurfaceVariant: darkOnSurfaceVariant,
+      background: darkBackground,
     ),
     textTheme: _buildTextTheme(ThemeData.dark().textTheme, darkOnSurface),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), // As specified
+        backgroundColor: emeraldGreen,
+        foregroundColor: Colors.white,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12), // As specified
+          borderRadius: BorderRadius.circular(8),
         ),
         textStyle: GoogleFonts.inter(
           fontSize: 14,
           fontWeight: FontWeight.w500,
         ),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: Colors.white,
+        side: const BorderSide(color: Colors.white70),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        textStyle: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500),
       ),
     ),
     cardTheme: CardThemeData(
@@ -215,6 +276,8 @@ class AppTheme {
         borderRadius: BorderRadius.circular(12),
       ),
       margin: EdgeInsets.zero,
+      color: darkSurface,
+      shadowColor: Colors.black.withOpacity(0.25),
     ),
     appBarTheme: AppBarTheme(
       backgroundColor: darkSurface,
@@ -228,8 +291,9 @@ class AppTheme {
       ),
       iconTheme: IconThemeData(color: darkOnSurface),
     ),
+    dividerTheme: const DividerThemeData(color: Color(0xFF2E3B4E), thickness: 0.75),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
-      backgroundColor: accentColor,
+      backgroundColor: emeraldGreen,
       foregroundColor: Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
@@ -246,9 +310,23 @@ class AppTheme {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: accentColor, width: 2),
+        borderSide: const BorderSide(color: emeraldGreen, width: 2),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: errorColor, width: 1.5),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: errorColor, width: 2),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    ),
+    dataTableTheme: DataTableThemeData(
+      headingRowColor: const MaterialStatePropertyAll(Color(0xFF0F154F)),
+      headingTextStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+      dataTextStyle: GoogleFonts.inter(fontSize: 14, color: darkOnSurface),
+      dividerThickness: 0.5,
     ),
     chipTheme: ChipThemeData(
       shape: RoundedRectangleBorder(
@@ -259,5 +337,14 @@ class AppTheme {
         fontWeight: FontWeight.w500,
       ),
     ),
+    extensions: const [
+      AppTokens(
+        radiusButton: 8,
+        radiusCard: 12,
+        spacing: 8,
+        transitionFast: Duration(milliseconds: 200),
+        transitionNormal: Duration(milliseconds: 300),
+      ),
+    ],
   );
 }

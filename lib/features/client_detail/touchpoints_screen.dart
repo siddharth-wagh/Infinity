@@ -175,7 +175,7 @@ class _TouchpointsScreenState extends ConsumerState<TouchpointsScreen> {
                   status: _selectedStatus,
                 );
                 
-                await firestoreService.addClientTouchpoint(widget.clientId, newTouchpoint);
+                await firestoreService.addTouchpoint(widget.clientId, newTouchpoint);
               } else {
                 // Update existing touchpoint
                 final updatedTouchpoint = touchpoint.copyWith(
@@ -186,7 +186,7 @@ class _TouchpointsScreenState extends ConsumerState<TouchpointsScreen> {
                   status: _selectedStatus,
                 );
                 
-                await firestoreService.updateClientTouchpoint(widget.clientId, updatedTouchpoint);
+                await firestoreService.updateTouchpoint(updatedTouchpoint);
               }
               
               if (mounted) {
@@ -281,101 +281,131 @@ class _TouchpointsScreenState extends ConsumerState<TouchpointsScreen> {
               
               return Card(
                 margin: const EdgeInsets.only(bottom: 12),
-                child: ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: _getStatusColor(touchpoint.status ?? TouchpointStatus.scheduled),
-                    child: Icon(
-                      _getTypeIcon(touchpoint.type),
-                      color: Colors.white,
+                child: InkWell(
+                  onTap: () => _showTouchpointDetailsDialog(touchpoint),
+                  borderRadius: BorderRadius.circular(4),
+                  child: ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: _getStatusColor(touchpoint.status ?? TouchpointStatus.scheduled),
+                      child: Icon(
+                        _getTypeIcon(touchpoint.type),
+                        color: Colors.white,
+                      ),
                     ),
-                  ),
-                  title: Text(
-                    touchpoint.title,
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      decoration: touchpoint.status == TouchpointStatus.cancelled
-                          ? TextDecoration.lineThrough
-                          : null,
+                    title: Text(
+                      touchpoint.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        decoration: touchpoint.status == TouchpointStatus.cancelled
+                            ? TextDecoration.lineThrough
+                            : null,
+                      ),
                     ),
-                  ),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.calendar_today,
-                            size: 16,
-                            color: isPast ? Colors.red : Colors.grey,
-                          ),
-                          const SizedBox(width: 4),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 4),
+                        LayoutBuilder(
+                          builder: (context, c) {
+                            final narrow = c.maxWidth < 340;
+                            final row = Row(
+                              children: [
+                                Icon(
+                                  Icons.calendar_today,
+                                  size: 16,
+                                  color: isPast ? Colors.red : Colors.grey,
+                                ),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    DateFormat('MMM dd, yyyy').format(touchpoint.date),
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: isPast ? Colors.red : Colors.grey,
+                                      fontWeight: isPast ? FontWeight.bold : FontWeight.normal,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: _getStatusColor(touchpoint.status ?? TouchpointStatus.scheduled),
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Text(
+                                    (touchpoint.status ?? TouchpointStatus.scheduled).name.toUpperCase(),
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            );
+                            if (!narrow) return row;
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [row],
+                            );
+                          },
+                        ),
+                        if (touchpoint.notes != null && touchpoint.notes!.isNotEmpty) ...[
+                          const SizedBox(height: 4),
                           Text(
-                            DateFormat('MMM dd, yyyy').format(touchpoint.date),
-                            style: TextStyle(
-                              color: isPast ? Colors.red : Colors.grey,
-                              fontWeight: isPast ? FontWeight.bold : FontWeight.normal,
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: _getStatusColor(touchpoint.status ?? TouchpointStatus.scheduled),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              (touchpoint.status ?? TouchpointStatus.scheduled).name.toUpperCase(),
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
+                            touchpoint.notes!,
+                            style: const TextStyle(fontSize: 12),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ],
-                      ),
-                      if (touchpoint.notes != null && touchpoint.notes!.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          touchpoint.notes!,
-                          style: const TextStyle(fontSize: 12),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
+                      ],
+                    ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.open_in_new, size: 20),
+                          tooltip: 'Open Details',
+                          onPressed: () => _showTouchpointDetailsDialog(touchpoint),
+                        ),
+                        PopupMenuButton<String>(
+                          onSelected: (value) {
+                            if (value == 'edit') {
+                              _showEditTouchpointDialog(touchpoint);
+                            } else if (value == 'delete') {
+                              _showDeleteConfirmation(touchpoint);
+                            }
+                          },
+                          itemBuilder: (context) => [
+                            const PopupMenuItem(
+                              value: 'edit',
+                              child: Row(
+                                children: [
+                                  Icon(Icons.edit),
+                                  SizedBox(width: 8),
+                                  Text('Edit'),
+                                ],
+                              ),
+                            ),
+                            const PopupMenuItem(
+                              value: 'delete',
+                              child: Row(
+                                children: [
+                                  Icon(Icons.delete, color: Colors.red),
+                                  SizedBox(width: 8),
+                                  Text('Delete', style: TextStyle(color: Colors.red)),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ],
-                    ],
-                  ),
-                  trailing: PopupMenuButton<String>(
-                    onSelected: (value) {
-                      if (value == 'edit') {
-                        _showEditTouchpointDialog(touchpoint);
-                      } else if (value == 'delete') {
-                        _showDeleteConfirmation(touchpoint);
-                      }
-                    },
-                    itemBuilder: (context) => [
-                      const PopupMenuItem(
-                        value: 'edit',
-                        child: Row(
-                          children: [
-                            Icon(Icons.edit),
-                            SizedBox(width: 8),
-                            Text('Edit'),
-                          ],
-                        ),
-                      ),
-                      const PopupMenuItem(
-                        value: 'delete',
-                        child: Row(
-                          children: [
-                            Icon(Icons.delete, color: Colors.red),
-                            SizedBox(width: 8),
-                            Text('Delete', style: TextStyle(color: Colors.red)),
-                          ],
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               );
@@ -393,6 +423,189 @@ class _TouchpointsScreenState extends ConsumerState<TouchpointsScreen> {
         child: const Icon(Icons.add),
       ),
     );
+  }
+
+  void _showTouchpointDetailsDialog(Touchpoint touchpoint) {
+    final isPast = touchpoint.date.isBefore(DateTime.now());
+    
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        child: Container(
+          width: double.infinity,
+          constraints: const BoxConstraints(maxWidth: 500),
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header with title and type
+              Row(
+                children: [
+                  CircleAvatar(
+                    backgroundColor: _getStatusColor(touchpoint.status ?? TouchpointStatus.scheduled),
+                    radius: 24,
+                    child: Icon(
+                      _getTypeIcon(touchpoint.type),
+                      color: Colors.white,
+                      size: 24,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          touchpoint.title,
+                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            decoration: touchpoint.status == TouchpointStatus.cancelled
+                                ? TextDecoration.lineThrough
+                                : null,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          _getTypeName(touchpoint.type),
+                          style: TextStyle(
+                            color: _getStatusColor(touchpoint.status ?? TouchpointStatus.scheduled),
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              
+              const SizedBox(height: 24),
+              
+              // Date and status
+              Row(
+                children: [
+                  Expanded(
+                    child: _detailItem(
+                      context,
+                      'Date',
+                      DateFormat('MMMM dd, yyyy').format(touchpoint.date),
+                      Icons.calendar_today,
+                      color: isPast ? Colors.red : null,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: _detailItem(
+                      context,
+                      'Status',
+                      (touchpoint.status ?? TouchpointStatus.scheduled).name.toUpperCase(),
+                      Icons.info_outline,
+                      color: _getStatusColor(touchpoint.status ?? TouchpointStatus.scheduled),
+                    ),
+                  ),
+                ],
+              ),
+              
+              const SizedBox(height: 24),
+              
+              // Notes
+              if (touchpoint.notes != null && touchpoint.notes!.isNotEmpty) ...[
+                Text(
+                  'Notes',
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade100,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    touchpoint.notes!,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ),
+                const SizedBox(height: 24),
+              ],
+              
+              // Action buttons
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('Close'),
+                  ),
+                  const SizedBox(width: 8),
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      _showEditTouchpointDialog(touchpoint);
+                    },
+                    icon: const Icon(Icons.edit),
+                    label: const Text('Edit'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+  
+  Widget _detailItem(BuildContext context, String label, String value, IconData icon, {Color? color}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Colors.grey[600],
+          ),
+        ),
+        const SizedBox(height: 4),
+        Row(
+          children: [
+            Icon(icon, size: 16, color: color ?? Colors.grey[600]),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                value,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w500,
+                  color: color,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+  
+  String _getTypeName(TouchpointType type) {
+    switch (type) {
+      case TouchpointType.meeting:
+        return 'In-Person Meeting';
+      case TouchpointType.call:
+        return 'Phone Call';
+      case TouchpointType.email:
+        return 'Email Communication';
+      case TouchpointType.review:
+        return 'Portfolio Review';
+      case TouchpointType.birthday:
+        return 'Birthday Greeting';
+      case TouchpointType.anniversary:
+        return 'Anniversary Greeting';
+      case TouchpointType.other:
+        return 'Other Touchpoint';
+    }
   }
 
   void _showDeleteConfirmation(Touchpoint touchpoint) {

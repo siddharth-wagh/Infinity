@@ -43,6 +43,9 @@ class MockFirestoreService extends FirestoreService {
       _touchpointsByClient[client.id] = _seedTouchpointsForClient(client);
       _toolsByClient[client.id] = _seedToolsForClient(client);
     }
+
+    // Seed NCA/EBU demo data (only once)
+    _seedNcaEbuIfEmpty();
   }
 
   @override
@@ -60,13 +63,35 @@ class MockFirestoreService extends FirestoreService {
 
   // No-ops for CRUD in mock mode
   @override
-  Future<String> addClient(Client client) async => 'mock_${DateTime.now().millisecondsSinceEpoch}';
+  Future<String> addClient(Client client) async {
+    await _ensureLoaded();
+    final id = 'client_${DateTime.now().millisecondsSinceEpoch}';
+    final created = client.copyWith(id: id);
+    _cachedClients!.add(created);
+    // Seed empty related collections for the new client
+    _goalsByClient.putIfAbsent(id, () => []);
+    _touchpointsByClient.putIfAbsent(id, () => []);
+    _toolsByClient.putIfAbsent(id, () => []);
+    return id;
+  }
 
   @override
-  Future<void> updateClient(Client client) async {}
+  Future<void> updateClient(Client client) async {
+    await _ensureLoaded();
+    final idx = _cachedClients!.indexWhere((c) => c.id == client.id);
+    if (idx != -1) {
+      _cachedClients![idx] = client;
+    }
+  }
 
   @override
-  Future<void> deleteClient(String clientId) async {}
+  Future<void> deleteClient(String clientId) async {
+    await _ensureLoaded();
+    _cachedClients!.removeWhere((c) => c.id == clientId);
+    _goalsByClient.remove(clientId);
+    _touchpointsByClient.remove(clientId);
+    _toolsByClient.remove(clientId);
+  }
 
   // Goals/touchpoints/tools return empty lists in mock mode for now
   @override
@@ -191,7 +216,12 @@ class MockFirestoreService extends FirestoreService {
   }
 
   @override
-  Future<List<NCA>> getNCAEntries() async => List<NCA>.from(_ncaEntries);
+  Future<List<NCA>> getNCAEntries() async {
+    await _ensureLoaded();
+    // Make sure we have seed data
+    _seedNcaEbuIfEmpty();
+    return List<NCA>.from(_ncaEntries);
+  }
 
   @override
   Future<String> addNCAEntry(NCA nca) async {
@@ -212,7 +242,12 @@ class MockFirestoreService extends FirestoreService {
   }
 
   @override
-  Future<List<EBU>> getEBUEntries() async => List<EBU>.from(_ebuEntries);
+  Future<List<EBU>> getEBUEntries() async {
+    await _ensureLoaded();
+    // Make sure we have seed data
+    _seedNcaEbuIfEmpty();
+    return List<EBU>.from(_ebuEntries);
+  }
 
   @override
   Future<String> addEBUEntry(EBU ebu) async {
@@ -401,6 +436,81 @@ class MockFirestoreService extends FirestoreService {
         results: {'score': client.riskProfile},
       ),
     ];
+  }
+
+  void _seedNcaEbuIfEmpty() {
+    if (_cachedClients == null) return;
+    // Always ensure we have some data for demo purposes
+    if (_ncaEntries.isNotEmpty && _ebuEntries.isNotEmpty) return;
+
+    final now = DateTime.now();
+    // Pick up to first 3 clients for demo
+    final ids = _cachedClients!.map((c) => c.id).take(4).toList();
+    if (ids.isEmpty) return;
+
+    // NCAs (3 records)
+    _ncaEntries.addAll([
+      NCA(
+        id: 'nca_seed_1',
+        clientId: ids[0],
+        date: now.subtract(const Duration(days: 1)),
+        amount: 25000,
+        product: 'Mutual Fund SIP',
+        notes: 'New SIP registration initiated',
+      ),
+      NCA(
+        id: 'nca_seed_2',
+        clientId: ids.length > 1 ? ids[1] : ids[0],
+        date: now.subtract(const Duration(days: 3)),
+        amount: 150000,
+        product: 'Lump Sum MF',
+        notes: 'Referral from existing client',
+      ),
+      NCA(
+        id: 'nca_seed_3',
+        clientId: ids.length > 2 ? ids[2] : ids[0],
+        date: now.subtract(const Duration(days: 6)),
+        amount: 500000,
+        product: 'ULIP',
+        notes: 'High priority lead',
+      ),
+    ]);
+
+    // EBUs (4 records)
+    _ebuEntries.addAll([
+      EBU(
+        id: 'ebu_seed_1',
+        clientId: ids[0],
+        date: now.subtract(const Duration(hours: 6)),
+        amount: 10000,
+        product: 'SIP Top-up',
+        notes: 'Monthly top-up processed',
+      ),
+      EBU(
+        id: 'ebu_seed_2',
+        clientId: ids.length > 1 ? ids[1] : ids[0],
+        date: now.subtract(const Duration(days: 2)),
+        amount: 200000,
+        product: 'Debt MF Switch',
+        notes: 'Rebalanced to lower duration',
+      ),
+      EBU(
+        id: 'ebu_seed_3',
+        clientId: ids.length > 2 ? ids[2] : ids[0],
+        date: now.subtract(const Duration(days: 4)),
+        amount: 75000,
+        product: 'Term Insurance Renewal',
+        notes: 'Premium paid, policy active',
+      ),
+      EBU(
+        id: 'ebu_seed_4',
+        clientId: ids.length > 3 ? ids[3] : ids[0],
+        date: now.subtract(const Duration(days: 8)),
+        amount: 50000,
+        product: 'Gold ETF Buy',
+        notes: 'Tactical allocation',
+      ),
+    ]);
   }
 }
 

@@ -18,6 +18,7 @@ class SummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<dynamic>();
     return Card(
       elevation: 2,
       shape: RoundedRectangleBorder(
@@ -31,10 +32,17 @@ class SummaryCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(
-                  icon,
-                  color: iconColor ?? Theme.of(context).colorScheme.primary,
-                  size: 24,
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: (iconColor ?? Theme.of(context).colorScheme.primary).withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Icon(
+                    icon,
+                    color: iconColor ?? Theme.of(context).colorScheme.primary,
+                  ),
                 ),
                 const Spacer(),
               ],

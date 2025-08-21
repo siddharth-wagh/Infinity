@@ -97,7 +97,8 @@ class FirestoreService {
     try {
       final Map<String, dynamic> data = touchpoint.toJson();
       data['clientId'] = clientId;
-      throw UnimplementedError('Disabled in UI-only mode');
+      // In UI-only mode, just return a mock ID
+      return 'touchpoint_${DateTime.now().millisecondsSinceEpoch}';
     } catch (e) {
       throw Exception('Failed to add client touchpoint: $e');
     }
@@ -105,7 +106,8 @@ class FirestoreService {
 
   Future<void> updateClientTouchpoint(String clientId, Touchpoint touchpoint) async {
     try {
-      throw UnimplementedError('Disabled in UI-only mode');
+      // In UI-only mode, just return success
+      return;
     } catch (e) {
       throw Exception('Failed to update client touchpoint: $e');
     }

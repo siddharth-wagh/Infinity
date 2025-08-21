@@ -3,12 +3,14 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:printing/printing.dart';
+import 'package:url_launcher/url_launcher.dart' as launcher;
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../services/pdf_service.dart';
 import 'goals_screen.dart';
 import 'touchpoints_screen.dart';
 import 'tools_screen.dart';
+import '../../shared/section_card.dart';
 
 class ClientDetailScreen extends ConsumerStatefulWidget {
   final String clientId;
@@ -74,7 +76,7 @@ class _ClientDetailScreenState extends ConsumerState<ClientDetailScreen> {
         ],
       ),
       body: clientAsync == null
-          ? const Center(child: CircularProgressIndicator())
+          ? const _ClientDetailShimmer()
           : DefaultTabController(
               length: 4,
               child: Column(
@@ -159,103 +161,434 @@ class _ClientDetailScreenState extends ConsumerState<ClientDetailScreen> {
     }
     
     return Card(
-      margin: const EdgeInsets.all(16),
+      margin: const EdgeInsets.symmetric(vertical: 8),
       elevation: 2,
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            // Client name and avatar
-            Row(
-              children: [
-                CircleAvatar(
-                  radius: 30,
-                  backgroundColor: Theme.of(context).colorScheme.primary,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isWide = constraints.maxWidth > 600;
+            
+            return isWide 
+              ? _buildWideClientSummary(context, client, aumDisplay, riskColor)
+              : _buildNarrowClientSummary(context, client, aumDisplay, riskColor);
+          }
+        ),
+      ),
+    );
+  }
+  
+  Widget _buildWideClientSummary(BuildContext context, Client client, String aumDisplay, Color riskColor) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Left side: Client photo and contact info
+        Container(
+          width: 200,
+          padding: const EdgeInsets.only(right: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Client photo/avatar with upload option
+              GestureDetector(
+                onTap: () {
+                  // TODO: Implement photo upload
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Photo upload will be available soon')),
+                  );
+                },
+                child: Stack(
+                  alignment: Alignment.bottomRight,
+                  children: [
+                    Container(
+                      width: 120,
+                      height: 120,
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: Theme.of(context).colorScheme.primary.withOpacity(0.3),
+                          width: 2,
+                        ),
+                      ),
+                      child: Center(
+                        child: Text(
+                          client.name.isNotEmpty ? client.name[0].toUpperCase() : '?',
+                          style: TextStyle(
+                            fontSize: 48,
+                            fontWeight: FontWeight.bold,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.primary,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.add_a_photo,
+                        size: 16,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              
+              // Client name
+              Text(
+                client.name,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 8),
+              
+              // Contact info
+              if (client.phone != null && client.phone!.isNotEmpty)
+                _buildContactRow(Icons.phone, client.phone!, 'tel:${client.phone}'),
+              if (client.email != null && client.email!.isNotEmpty)
+                _buildContactRow(Icons.email, client.email!, 'mailto:${client.email}'),
+              
+              const SizedBox(height: 16),
+              
+              // Quick action buttons
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _buildQuickActionButton(
+                    context,
+                    Icons.call,
+                    'Call',
+                    () {
+                      final phone = (client.phone ?? '').replaceAll(RegExp('[^0-9]'), '');
+                      if (phone.isNotEmpty) {
+                        launcher.launchUrl(Uri.parse('tel:$phone'));
+                      }
+                    },
+                  ),
+                  const SizedBox(width: 8),
+                  _buildQuickActionButton(
+                    context,
+                    Icons.sms,
+                    'WhatsApp',
+                    () {
+                      final phone = (client.phone ?? '').replaceAll(RegExp('[^0-9]'), '');
+                      final url = phone.isNotEmpty ? 'https://wa.me/$phone' : 'https://wa.me/';
+                      launcher.launchUrl(Uri.parse(url), mode: launcher.LaunchMode.externalApplication);
+                    },
+                  ),
+                  const SizedBox(width: 8),
+                  _buildQuickActionButton(
+                    context,
+                    Icons.email_outlined,
+                    'Email',
+                    () {
+                      final email = client.email ?? '';
+                      launcher.launchUrl(Uri.parse('mailto:$email'));
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        
+        // Vertical divider
+        Container(
+          height: 200,
+          width: 1,
+          color: Colors.grey.withOpacity(0.3),
+        ),
+        const SizedBox(width: 16),
+        
+        // Right side: Client details in grid
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Client Overview',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 16),
+              
+              // Client details in grid - first row
+              Row(
+                children: [
+                  _buildInfoItem(
+                    context,
+                    'Age',
+                    client.age.toString(),
+                    Icons.cake,
+                  ),
+                  _buildInfoItem(
+                    context,
+                    'Risk Profile',
+                    client.riskProfile,
+                    Icons.trending_up,
+                    valueColor: riskColor,
+                  ),
+                  _buildInfoItem(
+                    context,
+                    'AUM',
+                    aumDisplay,
+                    Icons.account_balance_wallet,
+                    valueColor: Colors.green,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              
+              // Client details in grid - second row
+              Row(
+                children: [
+                  _buildInfoItem(
+                    context,
+                    'SIP',
+                    client.sipAmount != null
+                        ? '₹${NumberFormat('#,##,###').format(client.sipAmount)}'
+                        : 'N/A',
+                    Icons.repeat,
+                  ),
+                  _buildInfoItem(
+                    context,
+                    'Area',
+                    client.area ?? 'N/A',
+                    Icons.location_on,
+                  ),
+                  _buildInfoItem(
+                    context,
+                    'Source',
+                    client.source ?? 'N/A',
+                    Icons.source,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+  
+  Widget _buildNarrowClientSummary(BuildContext context, Client client, String aumDisplay, Color riskColor) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        // Client photo/avatar with upload option
+        GestureDetector(
+          onTap: () {
+            // TODO: Implement photo upload
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Photo upload will be available soon')),
+            );
+          },
+          child: Stack(
+            alignment: Alignment.bottomRight,
+            children: [
+              Container(
+                width: 100,
+                height: 100,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Theme.of(context).colorScheme.primary.withOpacity(0.3),
+                    width: 2,
+                  ),
+                ),
+                child: Center(
                   child: Text(
                     client.name.isNotEmpty ? client.name[0].toUpperCase() : '?',
-                    style: const TextStyle(
-                      fontSize: 24,
+                    style: TextStyle(
+                      fontSize: 40,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
                   ),
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        client.name,
-                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                      ),
-                      Text(
-                        client.email ?? 'No email',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: Colors.grey[600],
-                            ),
-                      ),
-                    ],
-                  ),
+              ),
+              Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primary,
+                  shape: BoxShape.circle,
                 ),
-              ],
+                child: const Icon(
+                  Icons.add_a_photo,
+                  size: 16,
+                  color: Colors.white,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        
+        // Client name
+        Text(
+          client.name,
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: 8),
+        
+        // Contact info
+        if (client.phone != null && client.phone!.isNotEmpty)
+          _buildContactRow(Icons.phone, client.phone!, 'tel:${client.phone}'),
+        if (client.email != null && client.email!.isNotEmpty)
+          _buildContactRow(Icons.email, client.email!, 'mailto:${client.email}'),
+        
+        const SizedBox(height: 16),
+        
+        // Quick action buttons
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _buildQuickActionButton(
+              context,
+              Icons.call,
+              'Call',
+              () {
+                final phone = (client.phone ?? '').replaceAll(RegExp('[^0-9]'), '');
+                if (phone.isNotEmpty) {
+                  launcher.launchUrl(Uri.parse('tel:$phone'));
+                }
+              },
             ),
-            const Divider(height: 32),
-            
-            // Client details in grid
-            Row(
-              children: [
-                _buildInfoItem(
-                  context,
-                  'Age',
-                  client.age.toString(),
-                  Icons.cake,
-                ),
-                _buildInfoItem(
-                  context,
-                  'Risk Profile',
-                  client.riskProfile,
-                  Icons.trending_up,
-                  valueColor: riskColor,
-                ),
-                _buildInfoItem(
-                  context,
-                  'AUM',
-                  aumDisplay,
-                  Icons.account_balance_wallet,
-                  valueColor: Colors.green,
-                ),
-              ],
+            const SizedBox(width: 16),
+            _buildQuickActionButton(
+              context,
+              Icons.sms,
+              'WhatsApp',
+              () {
+                final phone = (client.phone ?? '').replaceAll(RegExp('[^0-9]'), '');
+                final url = phone.isNotEmpty ? 'https://wa.me/$phone' : 'https://wa.me/';
+                launcher.launchUrl(Uri.parse(url), mode: launcher.LaunchMode.externalApplication);
+              },
             ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                _buildInfoItem(
-                  context,
-                  'SIP',
-                  client.sipAmount != null
-                      ? '₹${NumberFormat('#,##,###').format(client.sipAmount)}'
-                      : 'N/A',
-                  Icons.repeat,
-                ),
-                _buildInfoItem(
-                  context,
-                  'Phone',
-                  client.phone ?? 'N/A',
-                  Icons.phone,
-                ),
-                _buildInfoItem(
-                  context,
-                  'Newsletter',
-                  client.newsletterOptIn == true ? 'Subscribed' : 'Not Subscribed',
-                  Icons.mail,
-                  valueColor: client.newsletterOptIn == true ? Colors.green : Colors.grey,
-                ),
-              ],
+            const SizedBox(width: 16),
+            _buildQuickActionButton(
+              context,
+              Icons.email_outlined,
+              'Email',
+              () {
+                final email = client.email ?? '';
+                launcher.launchUrl(Uri.parse('mailto:$email'));
+              },
             ),
           ],
+        ),
+        
+        const Divider(height: 32),
+        
+        // Client details in grid
+        Row(
+          children: [
+            _buildInfoItem(
+              context,
+              'Age',
+              client.age.toString(),
+              Icons.cake,
+            ),
+            _buildInfoItem(
+              context,
+              'Risk Profile',
+              client.riskProfile,
+              Icons.trending_up,
+              valueColor: riskColor,
+            ),
+            _buildInfoItem(
+              context,
+              'AUM',
+              aumDisplay,
+              Icons.account_balance_wallet,
+              valueColor: Colors.green,
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            _buildInfoItem(
+              context,
+              'SIP',
+              client.sipAmount != null
+                  ? '₹${NumberFormat('#,##,###').format(client.sipAmount)}'
+                  : 'N/A',
+              Icons.repeat,
+            ),
+            _buildInfoItem(
+              context,
+              'Area',
+              client.area ?? 'N/A',
+              Icons.location_on,
+            ),
+            _buildInfoItem(
+              context,
+              'Source',
+              client.source ?? 'N/A',
+              Icons.source,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+  
+  Widget _buildContactRow(IconData icon, String text, String url) {
+    return GestureDetector(
+      onTap: () => launcher.launchUrl(Uri.parse(url)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 16, color: Colors.grey[600]),
+            const SizedBox(width: 8),
+            Text(
+              text,
+              style: TextStyle(color: Colors.grey[600]),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+  
+  Widget _buildQuickActionButton(BuildContext context, IconData icon, String tooltip, VoidCallback onPressed) {
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(
+            icon,
+            color: Theme.of(context).colorScheme.primary,
+          ),
         ),
       ),
     );
@@ -370,94 +703,79 @@ class _ClientDetailScreenState extends ConsumerState<ClientDetailScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader(context, 'Personal Information'),
-        Card(
-          elevation: 1,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildInfoRow('Date of Birth', client.dateOfBirth != null
-                    ? DateFormat('dd/MM/yyyy').format(client.dateOfBirth!)
-                    : 'N/A'),
-                const Divider(),
-                _buildInfoRow('Age', '${client.age}'),
-                const Divider(),
-                _buildInfoRow('Area', client.area ?? 'N/A'),
-                const Divider(),
-                _buildInfoRow('Source', client.source ?? 'N/A'),
-                const Divider(),
-                _buildInfoRow('Sourced by', client.sourcedBy ?? 'N/A'),
-                const Divider(),
-                _buildInfoRow('Phone', client.phone ?? 'N/A'),
-                const Divider(),
-                _buildInfoRow('Email', client.email ?? 'N/A'),
-                const Divider(),
-                _buildInfoRow('Address', client.address ?? 'N/A'),
-              ],
-            ),
+        // Financial first
+        SectionCard(
+          title: 'Financial Information',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildInfoRow('Risk Profile', client.riskProfile),
+              const Divider(),
+              _buildInfoRow('AUM', client.aum != null
+                  ? '₹${NumberFormat('#,##,###').format(client.aum)}'
+                  : 'N/A'),
+              const Divider(),
+              _buildInfoRow('SIP Amount', client.sipAmount != null
+                  ? '₹${NumberFormat('#,##,###').format(client.sipAmount)}/month'
+                  : 'N/A'),
+              const Divider(),
+              _buildInfoRow('HLV', client.hlv != null
+                  ? '₹${NumberFormat('#,##,###').format(client.hlv)}'
+                  : 'N/A'),
+              const Divider(),
+              _buildInfoRow('Mediclaim Need', client.mediclaimNeed != null
+                  ? '₹${NumberFormat('#,##,###').format(client.mediclaimNeed)}'
+                  : 'N/A'),
+            ],
           ),
         ),
         const SizedBox(height: 24),
-        _buildSectionHeader(context, 'Financial Information'),
-        Card(
-          elevation: 1,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildInfoRow('Risk Profile', client.riskProfile),
-                const Divider(),
-                _buildInfoRow('AUM', client.aum != null
-                    ? '₹${NumberFormat('#,##,###').format(client.aum)}'
-                    : 'N/A'),
-                const Divider(),
-                _buildInfoRow('SIP Amount', client.sipAmount != null
-                    ? '₹${NumberFormat('#,##,###').format(client.sipAmount)}/month'
-                    : 'N/A'),
-                const Divider(),
-                _buildInfoRow('HLV', client.hlv != null
-                    ? '₹${NumberFormat('#,##,###').format(client.hlv)}'
-                    : 'N/A'),
-                const Divider(),
-                _buildInfoRow('Mediclaim Need', client.mediclaimNeed != null
-                    ? '₹${NumberFormat('#,##,###').format(client.mediclaimNeed)}'
-                    : 'N/A'),
-              ],
-            ),
+        // Personal below
+        SectionCard(
+          title: 'Personal Information',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildInfoRow('Date of Birth', client.dateOfBirth != null
+                  ? DateFormat('dd/MM/yyyy').format(client.dateOfBirth!)
+                  : 'N/A'),
+              const Divider(),
+              _buildInfoRow('Age', '${client.age}'),
+              const Divider(),
+              _buildInfoRow('Area', client.area ?? 'N/A'),
+              const Divider(),
+              _buildInfoRow('Source', client.source ?? 'N/A'),
+              const Divider(),
+              _buildInfoRow('Sourced by', client.sourcedBy ?? 'N/A'),
+              const Divider(),
+              _buildInfoRow('Phone', client.phone ?? 'N/A'),
+              const Divider(),
+              _buildInfoRow('Email', client.email ?? 'N/A'),
+              const Divider(),
+              _buildInfoRow('Address', client.address ?? 'N/A'),
+            ],
           ),
         ),
         const SizedBox(height: 24),
-        _buildSectionHeader(context, 'ID Documents'),
-        Card(
-          elevation: 1,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildInfoRow('Aadhaar', client.aadhaarNumber ?? 'N/A'),
-                const Divider(),
-                _buildInfoRow('PAN', client.panNumber ?? 'N/A'),
-                const Divider(),
-                _buildInfoRow('Demat', client.dematAccountNumber ?? 'N/A'),
-              ],
-            ),
+        SectionCard(
+          title: 'ID Documents',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildInfoRow('Aadhaar', client.aadhaarNumber ?? 'N/A'),
+              const Divider(),
+              _buildInfoRow('PAN', client.panNumber ?? 'N/A'),
+              const Divider(),
+              _buildInfoRow('Demat', client.dematAccountNumber ?? 'N/A'),
+            ],
           ),
         ),
         const SizedBox(height: 24),
-        _buildSectionHeader(context, 'Pending Tasks'),
-        client.tasks.isEmpty
-            ? const Card(
-                elevation: 1,
-                child: Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Center(child: Text('No pending tasks')),
-                ),
-              )
-            : Column(
+        SectionCard(
+          title: 'Pending Tasks',
+          child: client.tasks.isEmpty
+              ? const Center(child: Text('No pending tasks'))
+              : Column(
                 children: client.tasks
                     .where((task) => task.status == TaskStatus.pending)
                     .map((task) => Card(
@@ -472,6 +790,7 @@ class _ClientDetailScreenState extends ConsumerState<ClientDetailScreen> {
                         ))
                     .toList(),
               ),
+        ),
       ],
     );
   }
@@ -631,4 +950,40 @@ class _ClientDetailScreenState extends ConsumerState<ClientDetailScreen> {
   }
 
 
+}
+
+class _ClientDetailShimmer extends StatelessWidget {
+  const _ClientDetailShimmer();
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: const [
+          _ShimmerBox(width: double.infinity, height: 120),
+          SizedBox(height: 16),
+          _ShimmerBox(width: double.infinity, height: 220),
+          SizedBox(height: 16),
+          _ShimmerBox(width: double.infinity, height: 220),
+        ],
+      ),
+    );
+  }
+}
+
+class _ShimmerBox extends StatelessWidget {
+  final double width;
+  final double height;
+  const _ShimmerBox({required this.width, required this.height});
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width == double.infinity ? MediaQuery.of(context).size.width : width,
+      height: height,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        color: Colors.grey[200],
+      ),
+    );
+  }
 }

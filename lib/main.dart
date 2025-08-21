@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'theme.dart';
 import 'router.dart';
@@ -24,13 +25,21 @@ void main() async {
     ),
   );
   
-  // Set preferred orientations for tablet support
-  SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-    DeviceOrientation.landscapeLeft,
-    DeviceOrientation.landscapeRight,
-  ]);
+  // Phone optimization: lock to portrait on mobile platforms
+  final isMobilePlatform = defaultTargetPlatform == TargetPlatform.android ||
+      defaultTargetPlatform == TargetPlatform.iOS;
+  if (isMobilePlatform) {
+    await SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+    ]);
+  } else {
+    await SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+  }
   
   runApp(const ProviderScope(child: Advisor360App()));
 }
@@ -49,6 +58,7 @@ class Advisor360App extends ConsumerWidget {
       // Theme configuration
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
+      // Force light theme on phones (web or native) for a bright, friendly mobile UI
       themeMode: ThemeMode.system,
       
       // Router configuration
@@ -56,15 +66,18 @@ class Advisor360App extends ConsumerWidget {
       
       // Performance optimizations
       builder: (context, child) {
-        return MediaQuery(
-          // Ensure consistent text scaling for accessibility
-          data: MediaQuery.of(context).copyWith(
+        final mq = MediaQuery.of(context);
+        final isPhone = mq.size.shortestSide < 600; // treat small screens as phone
+        final scaled = MediaQuery(
+          data: mq.copyWith(
             textScaler: TextScaler.linear(
-              MediaQuery.of(context).textScaler.scale(1.0).clamp(0.8, 1.3),
+              mq.textScaler.scale(1.0).clamp(0.8, 1.3),
             ),
           ),
           child: child!,
         );
+        // On phones, overlay the light theme regardless of system mode
+        return isPhone ? Theme(data: AppTheme.lightTheme, child: scaled) : scaled;
       },
     );
   }

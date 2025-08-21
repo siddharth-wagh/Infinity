@@ -113,6 +113,20 @@ const _$EventTypeEnumMap = {
   EventType.jobChange: 'jobChange',
   EventType.marriage: 'marriage',
   EventType.retirement: 'retirement',
+  EventType.education: 'education',
+  EventType.property: 'property',
+  EventType.travel: 'travel',
+  EventType.medical: 'medical',
+  EventType.investment: 'investment',
+  EventType.insurance: 'insurance',
+  EventType.birth: 'birth',
+  EventType.graduation: 'graduation',
+  EventType.firstJob: 'firstJob',
+  EventType.childBirth: 'childBirth',
+  EventType.homePurchase: 'homePurchase',
+  EventType.insurancePurchase: 'insurancePurchase',
+  EventType.majorIllness: 'majorIllness',
+  EventType.other: 'other',
 };
 
 _$TaskImpl _$$TaskImplFromJson(Map<String, dynamic> json) => _$TaskImpl(
@@ -120,6 +134,14 @@ _$TaskImpl _$$TaskImplFromJson(Map<String, dynamic> json) => _$TaskImpl(
   title: json['title'] as String,
   dueDate: json['dueDate'] as String,
   status: $enumDecode(_$TaskStatusEnumMap, json['status']),
+  clientName: json['clientName'] as String?,
+  amount: (json['amount'] as num?)?.toDouble(),
+  remark: json['remark'] as String?,
+  closingDate: json['closingDate'] as String?,
+  businessOpportunity: json['businessOpportunity'] as String?,
+  priority:
+      $enumDecodeNullable(_$TaskPriorityEnumMap, json['priority']) ??
+      TaskPriority.p1,
 );
 
 Map<String, dynamic> _$$TaskImplToJson(_$TaskImpl instance) =>
@@ -128,12 +150,24 @@ Map<String, dynamic> _$$TaskImplToJson(_$TaskImpl instance) =>
       'title': instance.title,
       'dueDate': instance.dueDate,
       'status': _$TaskStatusEnumMap[instance.status]!,
+      'clientName': instance.clientName,
+      'amount': instance.amount,
+      'remark': instance.remark,
+      'closingDate': instance.closingDate,
+      'businessOpportunity': instance.businessOpportunity,
+      'priority': _$TaskPriorityEnumMap[instance.priority]!,
     };
 
 const _$TaskStatusEnumMap = {
   TaskStatus.pending: 'pending',
   TaskStatus.completed: 'completed',
   TaskStatus.overdue: 'overdue',
+};
+
+const _$TaskPriorityEnumMap = {
+  TaskPriority.p0: 'P0',
+  TaskPriority.p1: 'P1',
+  TaskPriority.p2: 'P2',
 };
 
 _$InsuranceImpl _$$InsuranceImplFromJson(Map<String, dynamic> json) =>
@@ -279,6 +313,20 @@ _$NCAImpl _$$NCAImplFromJson(Map<String, dynamic> json) => _$NCAImpl(
   clientId: json['clientId'] as String,
   date: DateTime.parse(json['date'] as String),
   amount: (json['amount'] as num).toDouble(),
+  month: json['month'] as String?,
+  process: json['process'] as String?,
+  productType: json['productType'] as String?,
+  taskType: json['taskType'] as String?,
+  taskDescription: json['taskDescription'] as String?,
+  taskMedium: json['taskMedium'] as String?,
+  remark: json['remark'] as String?,
+  closingDate: json['closingDate'] == null
+      ? null
+      : DateTime.parse(json['closingDate'] as String),
+  dueDate: json['dueDate'] == null
+      ? null
+      : DateTime.parse(json['dueDate'] as String),
+  turnaroundTime: (json['turnaroundTime'] as num?)?.toInt(),
   product: json['product'] as String?,
   notes: json['notes'] as String?,
 );
@@ -288,6 +336,16 @@ Map<String, dynamic> _$$NCAImplToJson(_$NCAImpl instance) => <String, dynamic>{
   'clientId': instance.clientId,
   'date': instance.date.toIso8601String(),
   'amount': instance.amount,
+  'month': instance.month,
+  'process': instance.process,
+  'productType': instance.productType,
+  'taskType': instance.taskType,
+  'taskDescription': instance.taskDescription,
+  'taskMedium': instance.taskMedium,
+  'remark': instance.remark,
+  'closingDate': instance.closingDate?.toIso8601String(),
+  'dueDate': instance.dueDate?.toIso8601String(),
+  'turnaroundTime': instance.turnaroundTime,
   'product': instance.product,
   'notes': instance.notes,
 };
@@ -297,6 +355,25 @@ _$EBUImpl _$$EBUImplFromJson(Map<String, dynamic> json) => _$EBUImpl(
   clientId: json['clientId'] as String,
   date: DateTime.parse(json['date'] as String),
   amount: (json['amount'] as num).toDouble(),
+  month: json['month'] as String?,
+  process: json['process'] as String?,
+  taskMedium: json['taskMedium'] as String?,
+  taskSubType: json['taskSubType'] as String?,
+  taskType: json['taskType'] as String?,
+  taskDescription: json['taskDescription'] as String?,
+  remark: json['remark'] as String?,
+  closingDate: json['closingDate'] == null
+      ? null
+      : DateTime.parse(json['closingDate'] as String),
+  dueDate: json['dueDate'] == null
+      ? null
+      : DateTime.parse(json['dueDate'] as String),
+  businessOpportunityOpened: json['businessOpportunityOpened'] as bool?,
+  businessOpportunityType: $enumDecodeNullable(
+    _$BusinessOpportunityEnumMap,
+    json['businessOpportunityType'],
+  ),
+  status: $enumDecodeNullable(_$EbuStatusEnumMap, json['status']),
   product: json['product'] as String?,
   notes: json['notes'] as String?,
 );
@@ -306,8 +383,40 @@ Map<String, dynamic> _$$EBUImplToJson(_$EBUImpl instance) => <String, dynamic>{
   'clientId': instance.clientId,
   'date': instance.date.toIso8601String(),
   'amount': instance.amount,
+  'month': instance.month,
+  'process': instance.process,
+  'taskMedium': instance.taskMedium,
+  'taskSubType': instance.taskSubType,
+  'taskType': instance.taskType,
+  'taskDescription': instance.taskDescription,
+  'remark': instance.remark,
+  'closingDate': instance.closingDate?.toIso8601String(),
+  'dueDate': instance.dueDate?.toIso8601String(),
+  'businessOpportunityOpened': instance.businessOpportunityOpened,
+  'businessOpportunityType':
+      _$BusinessOpportunityEnumMap[instance.businessOpportunityType],
+  'status': _$EbuStatusEnumMap[instance.status],
   'product': instance.product,
   'notes': instance.notes,
+};
+
+const _$BusinessOpportunityEnumMap = {
+  BusinessOpportunity.newDemat: 'newDemat',
+  BusinessOpportunity.sip: 'sip',
+  BusinessOpportunity.lumpsum: 'lumpsum',
+  BusinessOpportunity.swp: 'swp',
+  BusinessOpportunity.term: 'term',
+  BusinessOpportunity.mediclaim: 'mediclaim',
+  BusinessOpportunity.referrals: 'referrals',
+  BusinessOpportunity.other: 'other',
+  BusinessOpportunity.none: 'none',
+};
+
+const _$EbuStatusEnumMap = {
+  EbuStatus.followup: 'followup',
+  EbuStatus.closedBySelf: 'closedBySelf',
+  EbuStatus.closedByOther: 'closedByOther',
+  EbuStatus.cancelled: 'cancelled',
 };
 
 _$NewsletterImpl _$$NewsletterImplFromJson(Map<String, dynamic> json) =>

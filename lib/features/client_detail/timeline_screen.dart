@@ -143,11 +143,25 @@ class TimelineScreen extends ConsumerWidget {
         icon: _getEventTypeIcon(event.type),
         color: _getEventTypeColor(event.type),
         type: TimelineItemType.event,
+        eventType: event.type,
       ));
     }
 
-    // Sort timeline items by date (newest first)
-    items.sort((a, b) => b.date.compareTo(a.date));
+    // Sort timeline items by date (chronological order)
+    items.sort((a, b) => a.date.compareTo(b.date));
+
+    // Find birth event if exists and move to the top
+    final birthEvents = items.where((item) => 
+        item.type == TimelineItemType.event && 
+        item.eventType == EventType.birthday && 
+        (item.title.toLowerCase().contains('birth') || item.title.toLowerCase().contains('born'))
+    ).toList();
+    
+    if (birthEvents.isNotEmpty) {
+      final birthEvent = birthEvents.first;
+      items.remove(birthEvent);
+      items.insert(0, birthEvent);
+    }
 
     return items;
   }
@@ -163,6 +177,12 @@ class TimelineScreen extends ConsumerWidget {
     
     // Check if date is in the past
     final isPast = item.date.isBefore(DateTime.now());
+    
+    // Check if this is a birth event
+    final isBirthEvent = item.type == TimelineItemType.event && 
+                        item.eventType == EventType.birthday && 
+                        (item.title.toLowerCase().contains('birth') || 
+                         item.title.toLowerCase().contains('born'));
     
     // Determine status indicator color
     Color indicatorColor = item.color;
@@ -181,21 +201,28 @@ class TimelineScreen extends ConsumerWidget {
       isFirst: isFirst,
       isLast: isLast,
       indicatorStyle: IndicatorStyle(
-        width: 30,
-        height: 30,
+        width: isBirthEvent ? 36 : 30,
+        height: isBirthEvent ? 36 : 30,
         indicator: Container(
           decoration: BoxDecoration(
-            color: indicatorColor.withOpacity(0.2),
+            color: indicatorColor.withOpacity(isBirthEvent ? 0.3 : 0.2),
             shape: BoxShape.circle,
             border: Border.all(
               color: indicatorColor,
-              width: 2,
+              width: isBirthEvent ? 3 : 2,
             ),
+            boxShadow: isBirthEvent ? [
+              BoxShadow(
+                color: indicatorColor.withOpacity(0.4),
+                blurRadius: 4,
+                spreadRadius: 1,
+              ),
+            ] : null,
           ),
           child: Icon(
             item.icon,
-            size: 16,
-            color: indicatorColor,
+            size: isBirthEvent ? 20 : 16,
+            color: isBirthEvent ? indicatorColor : indicatorColor,
           ),
         ),
       ),
@@ -212,11 +239,18 @@ class TimelineScreen extends ConsumerWidget {
         margin: const EdgeInsets.only(left: 16, right: 0, top: 8, bottom: 8),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: isBirthEvent 
+            ? item.color.withOpacity(0.05) 
+            : Colors.white,
           borderRadius: BorderRadius.circular(8),
+          border: isBirthEvent 
+            ? Border.all(color: item.color.withOpacity(0.3), width: 1.5) 
+            : null,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: isBirthEvent
+                ? item.color.withOpacity(0.15)
+                : Colors.black.withOpacity(0.05),
               blurRadius: 4,
               offset: const Offset(0, 2),
             ),
@@ -441,6 +475,7 @@ class TimelineItem {
   final Color color;
   final TimelineItemType type;
   final TouchpointStatus? status;
+  final EventType? eventType;
 
   TimelineItem({
     required this.date,
@@ -450,5 +485,6 @@ class TimelineItem {
     required this.color,
     required this.type,
     this.status,
+    this.eventType,
   });
 }

@@ -62,22 +62,35 @@ class TimelineWidget extends StatelessWidget {
   }
 
   Widget _buildTimeline(BuildContext context) {
-    // Sort events by date (newest first)
+    // Sort events by date (oldest first, starting with birth date)
     final sortedEvents = List<Event>.from(events)
-      ..sort((a, b) => DateTime.parse(b.date).compareTo(DateTime.parse(a.date)));
+      ..sort((a, b) => DateTime.parse(a.date).compareTo(DateTime.parse(b.date)));
+
+    // Ensure birth date is first if available
+    Event? birthEvent;
+    if (sortedEvents.isNotEmpty) {
+      final birthEvents = sortedEvents.where((e) => e.type == EventType.birthday && 
+          e.description.toLowerCase().contains('birth')).toList();
+      if (birthEvents.isNotEmpty) {
+        birthEvent = birthEvents.first;
+        sortedEvents.remove(birthEvent);
+        sortedEvents.insert(0, birthEvent);
+      }
+    }
 
     return Column(
       children: sortedEvents.asMap().entries.map((entry) {
         final index = entry.key;
         final event = entry.value;
         final isLast = index == sortedEvents.length - 1;
+        final isBirth = event == birthEvent;
         
-        return _buildTimelineItem(context, event, isLast);
+        return _buildTimelineItem(context, event, isLast, isBirth: isBirth);
       }).toList(),
     );
   }
 
-  Widget _buildTimelineItem(BuildContext context, Event event, bool isLast) {
+  Widget _buildTimelineItem(BuildContext context, Event event, bool isLast, {bool isBirth = false}) {
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -86,8 +99,8 @@ class TimelineWidget extends StatelessWidget {
           Column(
             children: [
               Container(
-                width: 16,
-                height: 16,
+                width: isBirth ? 24 : 20,
+                height: isBirth ? 24 : 20,
                 decoration: BoxDecoration(
                   color: _getEventTypeColor(event.type),
                   shape: BoxShape.circle,
@@ -95,10 +108,17 @@ class TimelineWidget extends StatelessWidget {
                     color: Theme.of(context).cardColor,
                     width: 2,
                   ),
+                  boxShadow: isBirth ? [
+                    BoxShadow(
+                      color: _getEventTypeColor(event.type).withOpacity(0.4),
+                      blurRadius: 4,
+                      spreadRadius: 1,
+                    ),
+                  ] : null,
                 ),
                 child: Icon(
                   _getEventTypeIcon(event.type),
-                  size: 8,
+                  size: isBirth ? 14 : 12,
                   color: Colors.white,
                 ),
               ),
@@ -174,6 +194,34 @@ class TimelineWidget extends StatelessWidget {
         return Colors.purple;
       case EventType.retirement:
         return Colors.brown;
+      case EventType.education:
+        return Colors.indigo;
+      case EventType.property:
+        return Colors.teal;
+      case EventType.travel:
+        return Colors.amber;
+      case EventType.medical:
+        return Colors.red.shade700;
+      case EventType.investment:
+        return Colors.green.shade700;
+      case EventType.insurance:
+        return Colors.blue.shade700;
+      case EventType.birth:
+        return Colors.blue.shade300;
+      case EventType.graduation:
+        return Colors.indigo.shade300;
+      case EventType.firstJob:
+        return Colors.green.shade300;
+      case EventType.childBirth:
+        return Colors.pink.shade300;
+      case EventType.homePurchase:
+        return Colors.teal.shade300;
+      case EventType.insurancePurchase:
+        return Colors.blue.shade300;
+      case EventType.majorIllness:
+        return Colors.red.shade300;
+      case EventType.other:
+        return Colors.grey;
     }
   }
 
@@ -193,6 +241,34 @@ class TimelineWidget extends StatelessWidget {
         return Icons.favorite;
       case EventType.retirement:
         return Icons.beach_access;
+      case EventType.birth:
+        return Icons.child_friendly;
+      case EventType.graduation:
+        return Icons.school;
+      case EventType.firstJob:
+        return Icons.work_outline;
+      case EventType.childBirth:
+        return Icons.family_restroom;
+      case EventType.homePurchase:
+        return Icons.home;
+      case EventType.insurancePurchase:
+        return Icons.security;
+      case EventType.majorIllness:
+        return Icons.healing;
+      case EventType.education:
+        return Icons.school;
+      case EventType.property:
+        return Icons.home;
+      case EventType.travel:
+        return Icons.flight;
+      case EventType.medical:
+        return Icons.medical_services;
+      case EventType.investment:
+        return Icons.trending_up;
+      case EventType.insurance:
+        return Icons.security;
+      case EventType.other:
+        return Icons.event;
     }
   }
 
@@ -212,6 +288,34 @@ class TimelineWidget extends StatelessWidget {
         return 'Marriage';
       case EventType.retirement:
         return 'Retirement';
+      case EventType.education:
+        return 'Education';
+      case EventType.property:
+        return 'Property';
+      case EventType.travel:
+        return 'Travel';
+      case EventType.medical:
+        return 'Medical';
+      case EventType.investment:
+        return 'Investment';
+      case EventType.insurance:
+        return 'Insurance';
+      case EventType.birth:
+        return 'Birth';
+      case EventType.graduation:
+        return 'Graduation';
+      case EventType.firstJob:
+        return 'First Job';
+      case EventType.childBirth:
+        return 'Child Birth';
+      case EventType.homePurchase:
+        return 'Home Purchase';
+      case EventType.insurancePurchase:
+        return 'Insurance Purchase';
+      case EventType.majorIllness:
+        return 'Major Illness';
+      case EventType.other:
+        return 'Event';
     }
   }
 

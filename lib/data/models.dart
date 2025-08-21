@@ -4,7 +4,7 @@ part 'models.freezed.dart';
 part 'models.g.dart';
 
 @freezed
-  class Client with _$Client {
+class Client with _$Client {
   const factory Client({
     required String id,
     required String name,
@@ -75,6 +75,34 @@ enum EventType {
   marriage,
   @JsonValue('retirement')
   retirement,
+  @JsonValue('education')
+  education,
+  @JsonValue('property')
+  property,
+  @JsonValue('travel')
+  travel,
+  @JsonValue('medical')
+  medical,
+  @JsonValue('investment')
+  investment,
+  @JsonValue('insurance')
+  insurance,
+  @JsonValue('birth')
+  birth,
+  @JsonValue('graduation')
+  graduation,
+  @JsonValue('firstJob')
+  firstJob,
+  @JsonValue('childBirth')
+  childBirth,
+  @JsonValue('homePurchase')
+  homePurchase,
+  @JsonValue('insurancePurchase')
+  insurancePurchase,
+  @JsonValue('majorIllness')
+  majorIllness,
+  @JsonValue('other')
+  other,
 }
 
 @freezed
@@ -84,6 +112,12 @@ class Task with _$Task {
     required String title,
     required String dueDate,
     required TaskStatus status,
+    String? clientName,
+    double? amount,
+    String? remark,
+    String? closingDate,
+    String? businessOpportunity,
+    @Default(TaskPriority.p1) TaskPriority priority,
   }) = _Task;
 
   factory Task.fromJson(Map<String, dynamic> json) => _$TaskFromJson(json);
@@ -96,6 +130,15 @@ enum TaskStatus {
   completed,
   @JsonValue('overdue')
   overdue,
+}
+
+enum TaskPriority {
+  @JsonValue('P0')
+  p0,
+  @JsonValue('P1')
+  p1,
+  @JsonValue('P2')
+  p2,
 }
 
 @freezed
@@ -232,11 +275,53 @@ class NCA with _$NCA {
     required String clientId,
     required DateTime date,
     required double amount,
-    String? product,
-    String? notes,
+    String? month,
+    String? process,
+    String? productType,
+    String? taskType,
+    String? taskDescription,
+    String? taskMedium,
+    String? remark,
+    DateTime? closingDate,
+    DateTime? dueDate,
+    int? turnaroundTime, // TAT in days
+    String? product, // For backward compatibility
+    String? notes, // For backward compatibility
   }) = _NCA;
 
   factory NCA.fromJson(Map<String, dynamic> json) => _$NCAFromJson(json);
+}
+
+enum EbuStatus {
+  @JsonValue('followup')
+  followup, // Yellow
+  @JsonValue('closedBySelf')
+  closedBySelf, // Green
+  @JsonValue('closedByOther')
+  closedByOther, // Blue
+  @JsonValue('cancelled')
+  cancelled, // Red
+}
+
+enum BusinessOpportunity {
+  @JsonValue('newDemat')
+  newDemat,
+  @JsonValue('sip')
+  sip,
+  @JsonValue('lumpsum')
+  lumpsum,
+  @JsonValue('swp')
+  swp,
+  @JsonValue('term')
+  term,
+  @JsonValue('mediclaim')
+  mediclaim,
+  @JsonValue('referrals')
+  referrals,
+  @JsonValue('other')
+  other,
+  @JsonValue('none')
+  none,
 }
 
 @freezed
@@ -246,8 +331,20 @@ class EBU with _$EBU {
     required String clientId,
     required DateTime date,
     required double amount,
-    String? product,
-    String? notes,
+    String? month,
+    String? process,
+    String? taskMedium,
+    String? taskSubType,
+    String? taskType,
+    String? taskDescription,
+    String? remark,
+    DateTime? closingDate,
+    DateTime? dueDate,
+    bool? businessOpportunityOpened,
+    BusinessOpportunity? businessOpportunityType,
+    EbuStatus? status,
+    String? product, // For backward compatibility
+    String? notes, // For backward compatibility
   }) = _EBU;
 
   factory EBU.fromJson(Map<String, dynamic> json) => _$EBUFromJson(json);
