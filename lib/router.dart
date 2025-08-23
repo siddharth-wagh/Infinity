@@ -25,6 +25,7 @@ import 'features/dashboard/notifications_page.dart';
 import 'features/splash/splash_screen.dart';
 import 'features/broker/broker_profile_screen.dart';
 import 'features/home/mobile_home.dart';
+import 'features/tools/seed_data_screen.dart';
 import 'shared/summary_card.dart';
 import 'shared/line_networth_chart.dart';
 import 'shared/pie_asset_chart.dart';
@@ -57,6 +58,11 @@ class DashboardPage extends ConsumerWidget {
             icon: const Icon(Icons.person),
             tooltip: 'My Profile',
             onPressed: () => context.go('/broker/profile'),
+          ),
+          IconButton(
+            icon: const Icon(Icons.cloud_upload_outlined),
+            tooltip: 'Seed to Supabase',
+            onPressed: () => context.go('/tools/seed'),
           ),
           NotificationBell(onTap: () => context.go('/notifications')),
         ],
@@ -1267,6 +1273,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/dashboard',
         name: 'dashboard',
         builder: (context, state) => const DashboardPage(),
+      ),
+      GoRoute(
+        path: '/tools/seed',
+        name: 'seed-data',
+        builder: (context, state) => const SeedDataScreen(),
       ),
       GoRoute(
         path: '/broker/profile',
