@@ -11,6 +11,8 @@ import 'goals_screen.dart';
 import 'touchpoints_screen.dart';
 import 'tools_screen.dart';
 import '../../shared/section_card.dart';
+import '../../shared/timeline.dart';
+import '../../shared/timeline_horizontal.dart';
 
 class ClientDetailScreen extends ConsumerStatefulWidget {
   final String clientId;
@@ -790,6 +792,15 @@ class _ClientDetailScreenState extends ConsumerState<ClientDetailScreen> {
                         ))
                     .toList(),
               ),
+        ),
+        const SizedBox(height: 24),
+        // Life Events Timeline (Horizontal)
+        SectionCard(
+          title: 'Life Events Timeline',
+          child: HorizontalTimelineWidget(
+            events: client.events,
+            title: 'Timeline',
+          ),
         ),
       ],
     );

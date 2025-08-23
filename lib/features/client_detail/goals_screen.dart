@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../services/firestore_service.dart';
+import '../../shared/timeline_infographic.dart';
 
 class GoalsScreen extends ConsumerStatefulWidget {
   final String clientId;
@@ -23,6 +24,7 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
   @override
   Widget build(BuildContext context) {
     final goalsAsync = ref.watch(clientGoalsProvider(widget.clientId));
+    final client = ref.watch(selectedClientProvider(widget.clientId));
 
     final content = goalsAsync.when(
         data: (goals) {
@@ -75,8 +77,8 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
 
           return Column(
             children: [
-              // Compact timeline on top (no technical jargon)
-              _buildCompactTimeline(sortedGoals),
+              // Infographic horizontal timeline (multi-row responsive)
+              _buildInfographicTimeline(sortedGoals, client),
               const SizedBox(height: 8),
               // Progress summary card (reduced padding)
               _buildProgressSummaryCard(sortedGoals),
@@ -131,43 +133,399 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
     );
   }
 
-  Widget _buildCompactTimeline(List<Goal> goals) {
-    // Build concise milestones timeline for education goals and target dates for other goals
-    final items = <Widget>[];
+  Widget _buildCompactTimeline(List<Goal> goals, Client? client) {
+    // Backwards-compatible builder kept; not used in current UI
+    // Compose unified flow items from goals and client events (incl. birthday)
+    final flowItems = <_FlowItem>[];
+
     for (final g in goals) {
       if (g.type == GoalType.education && (g.milestones?.isNotEmpty ?? false)) {
-        items.add(_buildTimelineSection(
-          title: g.name,
-          entries: g.milestones!
-              .map((m) => '${DateFormat('MMM yyyy').format(m.date)} • ${m.label} • ₹${NumberFormat('#,##,###').format(m.amountNeeded)}')
-              .toList(),
-          color: _getGoalTypeColor(g.type),
-        ));
+        for (final m in g.milestones!) {
+          flowItems.add(_FlowItem(
+            date: m.date,
+            title: g.name,
+            subtitle: '${m.label} • ₹${NumberFormat('#,##,###').format(m.amountNeeded)}',
+            color: _getGoalTypeColor(g.type),
+            icon: _getGoalTypeIcon(g.type),
+          ));
+        }
       } else {
-        items.add(_buildTimelineSection(
+        flowItems.add(_FlowItem(
+          date: g.targetDate,
           title: g.name,
-          entries: ['${DateFormat('MMM yyyy').format(g.targetDate)} • Target • ₹${NumberFormat('#,##,###').format(g.targetAmount)}'],
+          subtitle: 'Target • ₹${NumberFormat('#,##,###').format(g.targetAmount)}',
           color: _getGoalTypeColor(g.type),
+          icon: _getGoalTypeIcon(g.type),
         ));
       }
     }
 
+    // Add birthday from dateOfBirth and merge any structured client.events
+    if (client?.dateOfBirth != null) {
+      final dob = client!.dateOfBirth!;
+      flowItems.add(_FlowItem(
+        date: dob,
+        title: 'Birthday',
+        subtitle: DateFormat('MMM yyyy').format(dob),
+        color: Colors.pink,
+        icon: Icons.cake,
+      ));
+    }
+
+    // Merge client.events if present
+    if (client?.events.isNotEmpty ?? false) {
+      for (final e in client!.events) {
+        final eventDate = _parseEventDate(e.date);
+        if (eventDate == null) continue;
+        final evColor = _getEventTypeColor(e.type);
+        final evIcon = _getEventTypeIcon(e.type);
+        final evLabel = _getEventTypeLabel(e.type);
+        flowItems.add(_FlowItem(
+          date: eventDate,
+          title: evLabel,
+          subtitle: e.description,
+          color: evColor,
+          icon: evIcon,
+        ));
+      }
+    }
+
+    // Sort chronological
+    flowItems.sort((a, b) => a.date.compareTo(b.date));
+
     return Card(
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      margin: const EdgeInsets.fromLTRB(12, 8, 12, 8),
       elevation: 1,
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Timeline', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            ...items,
+            Text(
+              'Timeline',
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+            const SizedBox(height: 6),
+            _buildFlowTimeline(flowItems),
           ],
         ),
       ),
     );
   }
+
+  Widget _buildInfographicTimeline(List<Goal> goals, Client? client) {
+    final items = <InfographicTimelineItem>[];
+
+    // Map goals and milestones
+    for (final g in goals) {
+      if (g.type == GoalType.education && (g.milestones?.isNotEmpty ?? false)) {
+        for (final m in g.milestones!) {
+          items.add(InfographicTimelineItem(
+            date: m.date,
+            title: g.name,
+            description: '${m.label} • ₹${NumberFormat('#,##,###').format(m.amountNeeded)}',
+            icon: _getGoalTypeIcon(g.type),
+            color: _getGoalTypeColor(g.type),
+          ));
+        }
+      } else {
+        items.add(InfographicTimelineItem(
+          date: g.targetDate,
+          title: g.name,
+          description: 'Target • ₹${NumberFormat('#,##,###').format(g.targetAmount)}',
+          icon: _getGoalTypeIcon(g.type),
+          color: _getGoalTypeColor(g.type),
+        ));
+      }
+    }
+
+    // Birthday and events
+    if (client?.dateOfBirth != null) {
+      final dob = client!.dateOfBirth!;
+      items.add(InfographicTimelineItem(
+        date: dob,
+        title: 'Birthday',
+        description: DateFormat('MMM yyyy').format(dob),
+        icon: Icons.cake,
+        color: Colors.pink,
+      ));
+    }
+    if (client?.events.isNotEmpty ?? false) {
+      for (final e in client!.events) {
+        final d = _parseEventDate(e.date);
+        if (d == null) continue;
+        items.add(InfographicTimelineItem(
+          date: d,
+          title: _getEventTypeLabel(e.type),
+          description: e.description,
+          icon: _getEventTypeIcon(e.type),
+          color: _getEventTypeColor(e.type),
+        ));
+      }
+    }
+
+    items.sort((a, b) => a.date.compareTo(b.date));
+
+    return InfographicTimeline(
+      items: items,
+      title: 'Timeline',
+    );
+  }
+
+  DateTime? _parseEventDate(String s) {
+    try {
+      return DateTime.parse(s);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // Reuse event color/icon/label mappings consistent with shared timeline
+  Color _getEventTypeColor(EventType type) {
+    switch (type) {
+      case EventType.birthday:
+        return Colors.blue;
+      case EventType.turned50:
+        return Colors.orange;
+      case EventType.newChild:
+        return Colors.pink;
+      case EventType.premiumDue:
+        return Colors.red;
+      case EventType.jobChange:
+        return Colors.green;
+      case EventType.marriage:
+        return Colors.purple;
+      case EventType.retirement:
+        return Colors.brown;
+      case EventType.education:
+        return Colors.indigo;
+      case EventType.property:
+        return Colors.teal;
+      case EventType.travel:
+        return Colors.amber;
+      case EventType.medical:
+        return Colors.redAccent;
+      case EventType.investment:
+        return Colors.green;
+      case EventType.insurance:
+        return Colors.blueAccent;
+      case EventType.birth:
+        return Colors.lightBlue;
+      case EventType.graduation:
+        return Colors.indigoAccent;
+      case EventType.firstJob:
+        return Colors.lightGreen;
+      case EventType.childBirth:
+        return Colors.pinkAccent;
+      case EventType.homePurchase:
+        return Colors.tealAccent;
+      case EventType.insurancePurchase:
+        return Colors.lightBlueAccent;
+      case EventType.majorIllness:
+        return Colors.red.shade300;
+      case EventType.other:
+        return Colors.grey;
+    }
+  }
+
+  IconData _getEventTypeIcon(EventType type) {
+    switch (type) {
+      case EventType.birthday:
+        return Icons.cake;
+      case EventType.turned50:
+        return Icons.celebration;
+      case EventType.newChild:
+        return Icons.child_care;
+      case EventType.premiumDue:
+        return Icons.payment;
+      case EventType.jobChange:
+        return Icons.work;
+      case EventType.marriage:
+        return Icons.favorite;
+      case EventType.retirement:
+        return Icons.beach_access;
+      case EventType.birth:
+        return Icons.child_friendly;
+      case EventType.graduation:
+        return Icons.school;
+      case EventType.firstJob:
+        return Icons.work_outline;
+      case EventType.childBirth:
+        return Icons.family_restroom;
+      case EventType.homePurchase:
+        return Icons.home;
+      case EventType.insurancePurchase:
+        return Icons.security;
+      case EventType.majorIllness:
+        return Icons.healing;
+      case EventType.education:
+        return Icons.school;
+      case EventType.property:
+        return Icons.home;
+      case EventType.travel:
+        return Icons.flight;
+      case EventType.medical:
+        return Icons.medical_services;
+      case EventType.investment:
+        return Icons.trending_up;
+      case EventType.insurance:
+        return Icons.security;
+      case EventType.other:
+        return Icons.event;
+    }
+  }
+
+  String _getEventTypeLabel(EventType type) {
+    switch (type) {
+      case EventType.birthday:
+        return 'Birthday';
+      case EventType.turned50:
+        return 'Milestone';
+      case EventType.newChild:
+        return 'New Child';
+      case EventType.premiumDue:
+        return 'Premium Due';
+      case EventType.jobChange:
+        return 'Job Change';
+      case EventType.marriage:
+        return 'Marriage';
+      case EventType.retirement:
+        return 'Retirement';
+      case EventType.education:
+        return 'Education';
+      case EventType.property:
+        return 'Property';
+      case EventType.travel:
+        return 'Travel';
+      case EventType.medical:
+        return 'Medical';
+      case EventType.investment:
+        return 'Investment';
+      case EventType.insurance:
+        return 'Insurance';
+      case EventType.birth:
+        return 'Birth';
+      case EventType.graduation:
+        return 'Graduation';
+      case EventType.firstJob:
+        return 'First Job';
+      case EventType.childBirth:
+        return 'Child Birth';
+      case EventType.homePurchase:
+        return 'Home Purchase';
+      case EventType.insurancePurchase:
+        return 'Insurance Purchase';
+      case EventType.majorIllness:
+        return 'Major Illness';
+      case EventType.other:
+        return 'Event';
+    }
+  }
+
+  Widget _buildFlowTimeline(List<_FlowItem> items) {
+    if (items.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.all(24),
+        child: Center(child: Text('No timeline items')),
+      );
+    }
+
+    return Column(
+      children: [
+        for (int i = 0; i < items.length; i++)
+          _buildFlowRow(items[i], isFirst: i == 0, isLast: i == items.length - 1),
+      ],
+    );
+  }
+
+  Widget _buildFlowRow(_FlowItem item, {required bool isFirst, required bool isLast}) {
+    final lineColor = Colors.grey.withOpacity(0.25);
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Axis with icon node
+          Column(
+            children: [
+              if (!isFirst)
+                Expanded(child: Container(width: 1.5, color: lineColor)),
+              Container(
+                width: 16,
+                height: 16,
+                decoration: BoxDecoration(
+                  color: item.color,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Theme.of(context).cardColor, width: 1.5),
+                  boxShadow: [
+                    BoxShadow(color: item.color.withOpacity(0.28), blurRadius: 4, spreadRadius: 0.5, offset: const Offset(0, 1)),
+                  ],
+                ),
+                child: Icon(item.icon, size: 10, color: Colors.white),
+              ),
+              if (!isLast)
+                Expanded(child: Container(width: 1.5, color: lineColor)),
+            ],
+          ),
+          const SizedBox(width: 10),
+          // Content card
+          Expanded(
+            child: Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surface,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.black.withOpacity(0.05)),
+                boxShadow: [
+                  BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 6, offset: const Offset(0, 1)),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          item.title,
+                          style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: item.color),
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          DateFormat('MMM yyyy').format(item.date),
+                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                color: Theme.of(context).colorScheme.onPrimaryContainer,
+                                fontWeight: FontWeight.w500,
+                              ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    item.subtitle,
+                    style: Theme.of(context).textTheme.bodySmall,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  
 
   Widget _buildTimelineSection({required String title, required List<String> entries, required Color color}) {
     return Padding(
@@ -1130,4 +1488,19 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
       },
     );
   }
+}
+
+class _FlowItem {
+  final DateTime date;
+  final String title;
+  final String subtitle;
+  final Color color;
+  final IconData icon;
+  _FlowItem({
+    required this.date,
+    required this.title,
+    required this.subtitle,
+    required this.color,
+    required this.icon,
+  });
 }

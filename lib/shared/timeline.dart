@@ -62,118 +62,281 @@ class TimelineWidget extends StatelessWidget {
   }
 
   Widget _buildTimeline(BuildContext context) {
-    // Sort events by date (oldest first, starting with birth date)
+    // Sort events by date (oldest first)
     final sortedEvents = List<Event>.from(events)
-      ..sort((a, b) => DateTime.parse(a.date).compareTo(DateTime.parse(b.date)));
+      ..sort(
+        (a, b) => DateTime.parse(a.date).compareTo(DateTime.parse(b.date)),
+      );
 
-    // Ensure birth date is first if available
-    Event? birthEvent;
-    if (sortedEvents.isNotEmpty) {
-      final birthEvents = sortedEvents.where((e) => e.type == EventType.birthday && 
-          e.description.toLowerCase().contains('birth')).toList();
-      if (birthEvents.isNotEmpty) {
-        birthEvent = birthEvents.first;
-        sortedEvents.remove(birthEvent);
-        sortedEvents.insert(0, birthEvent);
+    // Group by year while keeping chronological order
+    final Map<int, List<Event>> eventsByYear = {};
+    for (final event in sortedEvents) {
+      final year = DateTime.parse(event.date).year;
+      eventsByYear.putIfAbsent(year, () => []).add(event);
+    }
+
+    final years = eventsByYear.keys.toList()..sort();
+
+    // Build a flat list of items: int year headers and Event items
+    final List<Object> items = [];
+    for (final year in years) {
+      items.add(year);
+      items.addAll(eventsByYear[year]!);
+    }
+
+    // Build alternating rows around a central axis with year headers
+    int eventIndexForSide = 0; // counts only events to alternate left/right
+    final children = <Widget>[];
+    for (int i = 0; i < items.length; i++) {
+      final isFirst = i == 0;
+      final isLast = i == items.length - 1;
+      final showTopConnector = !isFirst;
+      final showBottomConnector = !isLast;
+
+      final item = items[i];
+      if (item is int) {
+        children.add(
+          _buildYearRow(
+            context,
+            year: item,
+            showTopConnector: showTopConnector,
+            showBottomConnector: showBottomConnector,
+          ),
+        );
+      } else if (item is Event) {
+        final alignLeft = eventIndexForSide % 2 == 0;
+        children.add(
+          _buildEventRow(
+            context,
+            event: item,
+            alignLeft: alignLeft,
+            showTopConnector: showTopConnector,
+            showBottomConnector: showBottomConnector,
+          ),
+        );
+        eventIndexForSide++;
       }
     }
 
-    return Column(
-      children: sortedEvents.asMap().entries.map((entry) {
-        final index = entry.key;
-        final event = entry.value;
-        final isLast = index == sortedEvents.length - 1;
-        final isBirth = event == birthEvent;
-        
-        return _buildTimelineItem(context, event, isLast, isBirth: isBirth);
-      }).toList(),
+    return Column(children: children);
+  }
+
+  // Center axis width
+  static const double _axisWidth = 56;
+
+  Widget _buildYearRow(
+    BuildContext context, {
+    required int year,
+    required bool showTopConnector,
+    required bool showBottomConnector,
+  }) {
+    return IntrinsicHeight(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Expanded(child: SizedBox()),
+            SizedBox(
+              width: _axisWidth,
+              child: _buildAxisColumn(
+                context,
+                showTopConnector: showTopConnector,
+                showBottomConnector: showBottomConnector,
+                center: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.secondaryContainer,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: Theme.of(context).colorScheme.onSecondaryContainer.withOpacity(0.08),
+                    ),
+                  ),
+                  child: Text(
+                    '$year',
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ) ??
+                        TextStyle(
+                          color: Theme.of(context).colorScheme.onSecondaryContainer,
+                          fontWeight: FontWeight.w700,
+                        ),
+                  ),
+                ),
+              ),
+            ),
+            const Expanded(child: SizedBox()),
+          ],
+        ),
+      ),
     );
   }
 
-  Widget _buildTimelineItem(BuildContext context, Event event, bool isLast, {bool isBirth = false}) {
+  Widget _buildEventRow(
+    BuildContext context, {
+    required Event event,
+    required bool alignLeft,
+    required bool showTopConnector,
+    required bool showBottomConnector,
+  }) {
+    final eventColor = _getEventTypeColor(event.type);
     return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Timeline indicator
-          Column(
-            children: [
-              Container(
-                width: isBirth ? 24 : 20,
-                height: isBirth ? 24 : 20,
-                decoration: BoxDecoration(
-                  color: _getEventTypeColor(event.type),
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: Theme.of(context).cardColor,
-                    width: 2,
-                  ),
-                  boxShadow: isBirth ? [
-                    BoxShadow(
-                      color: _getEventTypeColor(event.type).withOpacity(0.4),
-                      blurRadius: 4,
-                      spreadRadius: 1,
-                    ),
-                  ] : null,
-                ),
-                child: Icon(
-                  _getEventTypeIcon(event.type),
-                  size: isBirth ? 14 : 12,
-                  color: Colors.white,
-                ),
-              ),
-              if (!isLast)
-                Expanded(
-                  child: Container(
-                    width: 2,
-                    margin: const EdgeInsets.symmetric(vertical: 4),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).dividerColor.withOpacity(0.3),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(width: 12),
-          
-          // Event content
-          Expanded(
-            child: Container(
-              margin: const EdgeInsets.only(bottom: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          _getEventTypeLabel(event.type),
-                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: _getEventTypeColor(event.type),
-                          ),
-                        ),
-                      ),
-                      Text(
-                        _formatDate(event.date),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
-                        ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Left side
+            Expanded(
+              child: alignLeft
+                  ? Align(
+                      alignment: Alignment.centerRight,
+                      child: _buildEventCard(context, event, alignLeft: true),
+                    )
+                  : const SizedBox(),
+            ),
+
+            // Axis
+            SizedBox(
+              width: _axisWidth,
+              child: _buildAxisColumn(
+                context,
+                showTopConnector: showTopConnector,
+                showBottomConnector: showBottomConnector,
+                center: Container(
+                  width: 22,
+                  height: 22,
+                  decoration: BoxDecoration(
+                    color: eventColor,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Theme.of(context).cardColor, width: 2),
+                    boxShadow: [
+                      BoxShadow(
+                        color: eventColor.withOpacity(0.35),
+                        blurRadius: 6,
+                        spreadRadius: 1,
                       ),
                     ],
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    event.description,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.8),
-                    ),
+                  child: Icon(
+                    _getEventTypeIcon(event.type),
+                    size: 12,
+                    color: Colors.white,
                   ),
-                ],
+                ),
               ),
             ),
-          ),
-        ],
+
+            // Right side
+            Expanded(
+              child: !alignLeft
+                  ? Align(
+                      alignment: Alignment.centerLeft,
+                      child: _buildEventCard(context, event, alignLeft: false),
+                    )
+                  : const SizedBox(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAxisColumn(
+    BuildContext context, {
+    required bool showTopConnector,
+    required bool showBottomConnector,
+    required Widget center,
+  }) {
+    final lineColor = Theme.of(context).dividerColor.withOpacity(0.3);
+    return Column(
+      children: [
+        if (showTopConnector)
+          Expanded(
+            child: Container(width: 2, color: lineColor),
+          )
+        else
+          const SizedBox(height: 8),
+        Center(child: center),
+        if (showBottomConnector)
+          Expanded(
+            child: Container(width: 2, color: lineColor),
+          )
+        else
+          const SizedBox(height: 8),
+      ],
+    );
+  }
+
+  Widget _buildEventCard(BuildContext context, Event event, {required bool alignLeft}) {
+    final color = _getEventTypeColor(event.type);
+    final onSurface = Theme.of(context).colorScheme.onSurface;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 380),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: onSurface.withOpacity(0.08)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.04),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: color.withOpacity(0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(_getEventTypeIcon(event.type), size: 16, color: color),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    _getEventTypeLabel(event.type),
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: color,
+                        ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    _formatDate(event.date),
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onPrimaryContainer,
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              event.description,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: onSurface.withOpacity(0.85),
+                  ),
+            ),
+          ],
+        ),
       ),
     );
   }
