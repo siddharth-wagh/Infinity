@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'theme.dart';
 import 'router.dart';
 import 'services/firebase_service.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'config.dart';
 
 void main() async {
@@ -13,6 +14,14 @@ void main() async {
   // Initialize Firebase (skip in mock mode)
   if (!AppConfig.useMockData) {
     await FirebaseService.initialize();
+  }
+
+  // Initialize Supabase when credentials are provided
+  if (AppConfig.supabaseUrl.isNotEmpty && AppConfig.supabaseAnonKey.isNotEmpty) {
+    await Supabase.initialize(
+      url: AppConfig.supabaseUrl,
+      anonKey: AppConfig.supabaseAnonKey,
+    );
   }
   
   // Set system UI overlay style for performance
