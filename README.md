@@ -1,25 +1,53 @@
 # Advisor 360 - Complete Financial Advisory Platform
 
-A comprehensive financial advisory platform consisting of a Flutter mobile application and an automated messaging system for client engagement.
+A comprehensive financial advisory platform consisting of Flutter applications (v1 and v2) and an automated messaging system for client engagement.
 
 ## 🏗️ Project Overview
 
-This project combines a modern Flutter-based financial advisory application with a production-ready FastAPI automation system for client communications. The platform provides comprehensive client management, portfolio tracking, and automated client engagement through WhatsApp and email.
+This project combines modern Flutter-based financial advisory applications with a production-ready FastAPI automation system for client communications. The platform provides comprehensive client management, portfolio tracking, and automated client engagement through WhatsApp and email.
 
 ## 📁 Project Structure
 
 ```
 advisor_360/
-├── 📱 Flutter Application (lib/)
-├── 🚀 Infinity Automations (infinity-automations/)
-├── 📊 Database & Models
-├── 🎨 Assets & Resources
-└── 📚 Documentation
+├── 📱 ui-v1/              # Flutter Application Version 1
+│   ├── lib/               # Dart source code
+│   ├── android/           # Android platform files
+│   ├── ios/               # iOS platform files
+│   ├── web/               # Web platform files
+│   ├── windows/           # Windows platform files
+│   ├── linux/             # Linux platform files
+│   ├── macos/             # macOS platform files
+│   └── assets/            # UI assets (fonts, images, animations)
+│
+├── 📱 ui-v2/              # Flutter Application Version 2
+│   ├── lib/               # Dart source code
+│   ├── android/           # Android platform files
+│   ├── ios/               # iOS platform files
+│   ├── web/               # Web platform files
+│   ├── windows/           # Windows platform files
+│   ├── linux/             # Linux platform files
+│   ├── macos/             # macOS platform files
+│   └── assets/            # UI assets (fonts, images, animations)
+│
+├── 🔗 shared/             # Shared resources between UI v1 and v2
+│   ├── backend/           # FastAPI backend API
+│   │   ├── app/           # Application code
+│   │   ├── worker/        # Background jobs and workers
+│   │   └── deploy/        # Deployment configurations
+│   ├── supabase/          # Database and Edge Functions
+│   │   ├── migrations/    # Database migrations
+│   │   └── functions/     # Edge Functions (TypeScript)
+│   ├── templates/         # Email and WhatsApp templates
+│   └── scripts/           # Utility scripts
+│
+├── 📚 Documentation       # Project documentation
+└── 🔧 Configuration       # Root-level config files
 ```
 
 ## 🎯 Core Features
 
-### 📱 Flutter Mobile Application
+### 📱 Flutter Mobile Applications (UI v1 & v2)
 
 #### **Dashboard & Analytics**
 - **Modern Premium UI**: Clean, professional interface with gradient backgrounds and shadows
@@ -45,10 +73,16 @@ advisor_360/
 - **Reminder System**: Date-based reminders and notifications
 
 #### **Tools & Calculators**
-- **Financial Calculators**: SIP, EMI, and investment planning tools
+- **Financial Calculators**: SIP, EMI, XIRR, and investment planning tools
 - **NCA Management**: Net Client Assets tracking and analysis
 - **EBU System**: Enhanced Business Unit management
 - **Performance Analytics**: Client performance evaluation tools
+
+#### **AI Features**
+- **Shardul AI Assistant**: Intelligent client interaction assistant
+- **Voice Journal**: Voice recording and transcription capabilities
+- **Diary Digitizer**: Convert voice notes to structured diary entries
+- **Smart WhatsApp**: AI-powered message drafting and automation
 
 #### **Settings & Configuration**
 - **Profile Management**: Advisor profile with photo upload capability
@@ -56,7 +90,7 @@ advisor_360/
 - **Backup & Restore**: Database backup and restoration
 - **Theme Customization**: Modern UI with premium color schemes
 
-### 🚀 Infinity Automations (FastAPI System)
+### 🚀 Shared Backend (FastAPI System)
 
 #### **Automated Communications**
 - **WhatsApp Integration**: Meta Cloud API integration for automated messaging
@@ -69,6 +103,8 @@ advisor_360/
 - `POST /send/congrats` - Performance congratulations
 - `POST /send/encourage` - Encouragement messages
 - `POST /newsletter/weekly` - Weekly financial insights
+- `POST /agent/chat` - AI agent chat endpoint
+- `POST /audio/transcribe` - Voice transcription service
 
 #### **Smart Targeting**
 - **Birthday Detection**: Automatic identification of clients with birthdays
@@ -78,21 +114,23 @@ advisor_360/
 
 ## 🛠️ Technical Implementation
 
-### **Flutter Application**
+### **Flutter Applications**
 - **State Management**: Riverpod with hooks_riverpod for reactive state
 - **Navigation**: GoRouter for clean, type-safe routing
-- **Database**: SQLite with SQLAlchemy ORM
+- **Database**: Supabase (PostgreSQL) with real-time subscriptions
 - **UI Framework**: Custom Material Design with premium styling
 - **Charts**: Custom painting for financial data visualization
 - **Image Handling**: Camera, gallery, and file system integration
+- **Localization**: Multi-language support (English, Hindi, Gujarati, Marathi)
 
-### **FastAPI Automation System**
+### **FastAPI Backend System**
 - **Framework**: FastAPI with async/await support
 - **Scheduler**: APScheduler for automated job execution
 - **Templates**: Jinja2 for dynamic message generation
-- **Database**: SQLite with SQLAlchemy ORM
-- **API Integration**: Meta WhatsApp Cloud API, Gmail SMTP
+- **Database**: Supabase (PostgreSQL) with SQLAlchemy ORM
+- **API Integration**: Meta WhatsApp Cloud API, Gmail SMTP, OpenAI API
 - **Timezone Support**: Asia/Kolkata with configurable timezone
+- **AI Services**: OpenAI GPT for intelligent responses, Whisper for transcription
 
 ### **Key Technical Achievements**
 - **Custom Chart Painting**: Implemented `AumGrowthPainter`, `EnhancedAumGrowthPainter`, and `EnhancedSipsChartPainter`
@@ -112,6 +150,7 @@ advisor_360/
 - Task: Task and reminder system
 - Touchpoint: Client interaction tracking
 - NCA/EBU: Performance tracking systems
+- Campaign: Marketing campaign management
 ```
 
 ## 🎨 UI/UX Features
@@ -125,6 +164,7 @@ advisor_360/
 - **Animations**: Smooth transitions and hover effects
 
 ### **Responsive Design**
+- **Multi-Platform**: Support for Android, iOS, Web, Windows, macOS, and Linux
 - **Mobile-First**: Optimized for mobile devices
 - **Adaptive Layouts**: Flexible grid and list systems
 - **Touch-Friendly**: Large touch targets and intuitive gestures
@@ -134,7 +174,7 @@ advisor_360/
 
 ### **Code Quality**
 - **Clean Architecture**: Separation of concerns with feature-based organization
-- **Type Safety**: Full TypeScript/Dart type safety
+- **Type Safety**: Full Dart type safety with null safety
 - **Error Handling**: Comprehensive error handling and user feedback
 - **Logging**: Structured logging for debugging and monitoring
 - **Testing**: Unit test framework and test utilities
@@ -147,7 +187,7 @@ advisor_360/
 
 ## 📊 Database Schema
 
-### **Core Tables**
+### **Core Tables** (Supabase/PostgreSQL)
 - **clients**: Client information and preferences
 - **net_worth_history**: AUM tracking over time
 - **goals**: Financial goal management
@@ -155,63 +195,77 @@ advisor_360/
 - **touchpoints**: Client interaction tracking
 - **nca_entries**: Net Client Assets tracking
 - **ebu_entries**: Enhanced Business Unit data
+- **campaigns**: Marketing campaign management
+- **mfds**: MFD (Mutual Fund Distributor) profiles
 
 ### **Relationships**
 - One-to-many relationships between clients and related data
 - Efficient indexing for performance
-- Data integrity constraints
+- Data integrity constraints with foreign keys
+- Row Level Security (RLS) for multi-tenancy
 - Soft delete support where appropriate
 
 ## 🚀 Getting Started
 
 ### **Prerequisites**
-- Flutter SDK 3.0+
-- Python 3.11+
-- SQLite
-- Node.js (for some build tools)
+- Flutter SDK 3.0+ (for UI development)
+- Python 3.11+ (for backend)
+- Node.js 18+ (for Supabase Edge Functions)
+- Supabase account (for database)
+- Git
 
-### **Flutter App Setup**
+### **UI v1 Setup**
 ```bash
-cd advisor_360
+cd ui-v1
 flutter pub get
+cp config.env.example config.env
+# Edit config.env with your Supabase credentials
 flutter run
 ```
 
-### **Infinity Automations Setup**
+### **UI v2 Setup**
 ```bash
-cd infinity-automations
-pip install -r requirements.txt
-cp env.example .env
-# Edit .env with your credentials
-python scripts/seed.py
-uvicorn main:app --reload
+cd ui-v2
+flutter pub get
+cp config.env.example config.env
+# Edit config.env with your Supabase credentials
+flutter run
 ```
 
-## 📱 Screenshots & Features
+### **Backend Setup**
+```bash
+cd shared/backend
+pip install -r requirements.txt
+cp config.env.example config.env
+# Edit config.env with your API credentials
+# (OpenAI, WhatsApp, Gmail SMTP, Supabase)
+python -m uvicorn app.main:app --reload
+```
 
-### **Dashboard**
-- Modern card-based layout
-- Real-time metrics display
-- Interactive charts and graphs
-- Quick action buttons
+### **Database Setup**
+```bash
+cd shared/supabase
+# Apply migrations using Supabase CLI
+supabase db push
+# Or use the Supabase dashboard to run migrations
+```
 
-### **Client Management**
-- Clean list views with search
-- Detailed client profiles
-- Performance indicators
-- Touchpoint tracking
+## 📱 Platform Support
 
-### **Broker's Diary**
-- Calendar-based interface
-- Today's schedule overview
-- Client notification system
-- Task management tools
+### **Flutter Applications**
+- ✅ **Android**: APK and AAB builds
+- ✅ **iOS**: App Store deployment ready
+- ✅ **Web**: Progressive Web App support
+- ✅ **Windows**: Desktop application
+- ✅ **macOS**: Desktop application
+- ✅ **Linux**: Desktop application
 
-### **Tools & Calculators**
-- Financial planning calculators
-- Performance analytics
-- NCA/EBU management
-- Export capabilities
+### **Backend System**
+- **Docker**: Production-ready containerization
+- **Environment Management**: Flexible configuration
+- **Health Checks**: Built-in monitoring endpoints
+- **Logging**: Structured logging for production
+- **Workers**: Background job processing
 
 ## 🔐 Security Features
 
@@ -220,6 +274,8 @@ uvicorn main:app --reload
 - **SQL Injection Protection**: SQLAlchemy ORM usage
 - **CORS Configuration**: Proper cross-origin handling
 - **Error Sanitization**: Safe error messages
+- **Row Level Security**: Database-level access control
+- **API Authentication**: JWT-based authentication
 
 ## 📈 Performance Metrics
 
@@ -227,11 +283,12 @@ uvicorn main:app --reload
 - **Database Queries**: Optimized with proper indexing
 - **Memory Usage**: Efficient resource management
 - **Scalability**: Designed for growth and expansion
+- **Real-time Updates**: WebSocket support for live data
 
 ## 🧪 Testing
 
 ### **Test Coverage**
-- **Unit Tests**: Core functionality testing
+- **Unit Tests**: Core functionality testing (Dart & Python)
 - **Integration Tests**: API endpoint testing
 - **UI Tests**: Flutter widget testing
 - **Database Tests**: Data integrity verification
@@ -243,22 +300,23 @@ uvicorn main:app --reload
 
 ## 🚀 Deployment
 
-### **Flutter App**
-- **Android**: APK and AAB builds
-- **iOS**: App Store deployment ready
-- **Web**: Progressive Web App support
-- **Desktop**: Windows, macOS, Linux support
+### **Flutter Applications**
+- **Build Scripts**: Automated build scripts for all platforms
+- **Release Management**: Version control and release notes
+- **App Store**: Deployment guides for iOS and Android
+- **Web Hosting**: Deployment to web servers
 
-### **FastAPI System**
-- **Docker**: Production-ready containerization
-- **Environment Management**: Flexible configuration
+### **Backend System**
+- **Docker Compose**: Multi-container deployment
+- **Environment Management**: Production configuration
 - **Health Checks**: Built-in monitoring endpoints
 - **Logging**: Structured logging for production
+- **Monitoring**: Performance and error tracking
 
 ## 📚 Documentation
 
 ### **API Documentation**
-- **OpenAPI/Swagger**: Auto-generated API docs
+- **OpenAPI/Swagger**: Auto-generated API docs at `/docs`
 - **Endpoint Examples**: Curl commands and responses
 - **Error Codes**: Comprehensive error documentation
 - **Rate Limits**: API usage guidelines
@@ -274,7 +332,7 @@ uvicorn main:app --reload
 ### **v1.0.0 - Initial Release**
 - Core Flutter application with basic client management
 - Dashboard with metrics and basic diary functionality
-- SQLite database with basic models
+- Supabase database with basic models
 
 ### **v1.1.0 - Enhanced Features & UI Redesign**
 - **Premium UI Implementation**: Complete redesign with modern Material Design
@@ -303,10 +361,18 @@ uvicorn main:app --reload
 - **Data Import/Export**: Excel-based client management
 - **Settings Management**: Comprehensive configuration options
 
+### **v2.0.0 - Project Reorganization**
+- **Multi-UI Support**: Separate UI v1 and UI v2 directories
+- **Shared Resources**: Centralized backend, database, and templates
+- **Improved Architecture**: Better separation of concerns
+- **Enhanced AI Features**: Shardul AI assistant, voice journal, diary digitizer
+- **Campaign Management**: Marketing campaign system
+- **Multi-platform Support**: Windows, macOS, Linux desktop applications
+
 ## 🤝 Contributing
 
 ### **Development Guidelines**
-- **Code Style**: Consistent formatting with black/isort
+- **Code Style**: Consistent formatting with dart format / black
 - **Commit Messages**: Clear, descriptive commit messages
 - **Pull Requests**: Comprehensive PR descriptions
 - **Testing**: All changes must include tests
@@ -324,6 +390,7 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 - **Flutter Team**: For the excellent framework
 - **FastAPI Community**: For the robust web framework
+- **Supabase Team**: For the amazing backend platform
 - **Financial Advisors**: For domain expertise and feedback
 - **Open Source Contributors**: For various libraries and tools
 
@@ -336,12 +403,11 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 - **Discussions**: Community discussions and Q&A
 
 ### **Contact Information**
-- **Project Maintainer**: [Your Name]
-- **Email**: [your.email@example.com]
-- **GitHub**: [Your GitHub Profile]
+- **Repository**: https://github.com/Ignis-Primus/Infinity
+- **Issues**: https://github.com/Ignis-Primus/Infinity/issues
 
 ---
 
 **Advisor 360** - Empowering financial advisors with modern technology and automated client engagement.
 
-*Built with ❤️ using Flutter, FastAPI, and modern web technologies.*
+*Built with ❤️ using Flutter, FastAPI, Supabase, and modern web technologies.*
