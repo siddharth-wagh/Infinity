@@ -1,0 +1,462 @@
+{
+  "@@locale": "en",
+  "appTitle": "Advisor 360",
+  "@appTitle": {
+    "description": "The title of the application"
+  },
+  
+  "dashboard": "Dashboard",
+  "@dashboard": {
+    "description": "Dashboard screen title"
+  },
+  
+  "clients": "Clients",
+  "@clients": {
+    "description": "Clients screen title"
+  },
+  
+  "portfolio": "Portfolio",
+  "@portfolio": {
+    "description": "Portfolio screen title"
+  },
+  
+  "diary": "Diary",
+  "@diary": {
+    "description": "Diary screen title"
+  },
+  
+  "settings": "Settings",
+  "@settings": {
+    "description": "Settings screen title"
+  },
+  
+  "language": "Language",
+  "@language": {
+    "description": "Language setting"
+  },
+  
+  "selectLanguage": "Select Language",
+  "@selectLanguage": {
+    "description": "Language selection prompt"
+  },
+  
+  "english": "English",
+  "@english": {
+    "description": "English language option"
+  },
+  
+  "hindi": "हिंदी",
+  "@hindi": {
+    "description": "Hindi language option"
+  },
+  
+  "marathi": "मराठी",
+  "@marathi": {
+    "description": "Marathi language option"
+  },
+  
+  "gujarati": "ગુજરાતી",
+  "@gujarati": {
+    "description": "Gujarati language option"
+  },
+  
+  "login": "Login",
+  "@login": {
+    "description": "Login button text"
+  },
+  
+  "signup": "Sign Up",
+  "@signup": {
+    "description": "Sign up button text"
+  },
+  
+  "email": "Email",
+  "@email": {
+    "description": "Email field label"
+  },
+  
+  "password": "Password",
+  "@password": {
+    "description": "Password field label"
+  },
+  
+  "forgotPassword": "Forgot Password?",
+  "@forgotPassword": {
+    "description": "Forgot password link"
+  },
+  
+  "welcomeBack": "Welcome Back",
+  "@welcomeBack": {
+    "description": "Welcome back message"
+  },
+  
+  "signInToContinue": "Sign in to continue",
+  "@signInToContinue": {
+    "description": "Sign in prompt"
+  },
+  
+  "createAccount": "Create Account",
+  "@createAccount": {
+    "description": "Create account prompt"
+  },
+  
+  "signUpToGetStarted": "Sign up to get started",
+  "@signUpToGetStarted": {
+    "description": "Sign up prompt"
+  },
+  
+  "fullName": "Full Name",
+  "@fullName": {
+    "description": "Full name field label"
+  },
+  
+  "confirmPassword": "Confirm Password",
+  "@confirmPassword": {
+    "description": "Confirm password field label"
+  },
+  
+  "alreadyHaveAccount": "Already have an account?",
+  "@alreadyHaveAccount": {
+    "description": "Already have account prompt"
+  },
+  
+  "dontHaveAccount": "Don't have an account?",
+  "@dontHaveAccount": {
+    "description": "Don't have account prompt"
+  },
+  
+  "signOut": "Sign Out",
+  "@signOut": {
+    "description": "Sign out button text"
+  },
+  
+  "profile": "Profile",
+  "@profile": {
+    "description": "Profile section title"
+  },
+  
+  "editProfile": "Edit Profile",
+  "@editProfile": {
+    "description": "Edit profile button text"
+  },
+  
+  "changePassword": "Change Password",
+  "@changePassword": {
+    "description": "Change password button text"
+  },
+  
+  "notifications": "Notifications",
+  "@notifications": {
+    "description": "Notifications section title"
+  },
+  
+  "about": "About",
+  "@about": {
+    "description": "About section title"
+  },
+  
+  "version": "Version",
+  "@version": {
+    "description": "Version label"
+  },
+  
+  "totalClients": "Total Clients",
+  "@totalClients": {
+    "description": "Total clients label"
+  },
+  
+  "totalAUM": "Total AUM",
+  "@totalAUM": {
+    "description": "Total AUM label"
+  },
+  
+  "monthlyRevenue": "Monthly Revenue",
+  "@monthlyRevenue": {
+    "description": "Monthly revenue label"
+  },
+  
+  "clientSatisfaction": "Client Satisfaction",
+  "@clientSatisfaction": {
+    "description": "Client satisfaction label"
+  },
+  
+  "recentActivities": "Recent Activities",
+  "@recentActivities": {
+    "description": "Recent activities section title"
+  },
+  
+  "upcomingMeetings": "Upcoming Meetings",
+  "@upcomingMeetings": {
+    "description": "Upcoming meetings section title"
+  },
+  
+  "priorityTasks": "Priority Tasks",
+  "@priorityTasks": {
+    "description": "Priority tasks section title"
+  },
+  
+  "addNew": "Add New",
+  "@addNew": {
+    "description": "Add new button text"
+  },
+  
+  "save": "Save",
+  "@save": {
+    "description": "Save button text"
+  },
+  
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Cancel button text"
+  },
+  
+  "edit": "Edit",
+  "@edit": {
+    "description": "Edit button text"
+  },
+  
+  "delete": "Delete",
+  "@delete": {
+    "description": "Delete button text"
+  },
+  
+  "search": "Search",
+  "@search": {
+    "description": "Search placeholder"
+  },
+  
+  "noResultsFound": "No results found",
+  "@noResultsFound": {
+    "description": "No results message"
+  },
+  
+  "loading": "Loading...",
+  "@loading": {
+    "description": "Loading message"
+  },
+  
+  "error": "Error",
+  "@error": {
+    "description": "Error message"
+  },
+  
+  "success": "Success",
+  "@success": {
+    "description": "Success message"
+  },
+  
+  "confirm": "Confirm",
+  "@confirm": {
+    "description": "Confirm button text"
+  },
+  
+  "yes": "Yes",
+  "@yes": {
+    "description": "Yes button text"
+  },
+  
+  "no": "No",
+  "@no": {
+    "description": "No button text"
+  },
+  
+  "ok": "OK",
+  "@ok": {
+    "description": "OK button text"
+  },
+  
+  "close": "Close",
+  "@close": {
+    "description": "Close button text"
+  },
+  
+  "back": "Back",
+  "@back": {
+    "description": "Back button text"
+  },
+  
+  "next": "Next",
+  "@next": {
+    "description": "Next button text"
+  },
+  
+  "previous": "Previous",
+  "@previous": {
+    "description": "Previous button text"
+  },
+  
+  "finish": "Finish",
+  "@finish": {
+    "description": "Finish button text"
+  },
+  
+  "skip": "Skip",
+  "@skip": {
+    "description": "Skip button text"
+  },
+  
+  "retry": "Retry",
+  "@retry": {
+    "description": "Retry button text"
+  },
+  
+  "refresh": "Refresh",
+  "@refresh": {
+    "description": "Refresh button text"
+  },
+  
+  "today": "Today",
+  "@today": {
+    "description": "Today label"
+  },
+  
+  "yesterday": "Yesterday",
+  "@yesterday": {
+    "description": "Yesterday label"
+  },
+  
+  "tomorrow": "Tomorrow",
+  "@tomorrow": {
+    "description": "Tomorrow label"
+  },
+  
+  "thisWeek": "This Week",
+  "@thisWeek": {
+    "description": "This week label"
+  },
+  
+  "thisMonth": "This Month",
+  "@thisMonth": {
+    "description": "This month label"
+  },
+  
+  "thisYear": "This Year",
+  "@thisYear": {
+    "description": "This year label"
+  },
+  
+  "high": "High",
+  "@high": {
+    "description": "High priority level"
+  },
+  
+  "medium": "Medium",
+  "@medium": {
+    "description": "Medium priority level"
+  },
+  
+  "low": "Low",
+  "@low": {
+    "description": "Low priority level"
+  },
+  
+  "critical": "Critical",
+  "@critical": {
+    "description": "Critical priority level"
+  },
+  
+  "minimal": "Minimal",
+  "@minimal": {
+    "description": "Minimal priority level"
+  },
+  
+  "priority": "Priority",
+  "@priority": {
+    "description": "Priority label"
+  },
+  
+  "amount": "Amount",
+  "@amount": {
+    "description": "Amount label"
+  },
+  
+  "date": "Date",
+  "@date": {
+    "description": "Date label"
+  },
+  
+  "time": "Time",
+  "@time": {
+    "description": "Time label"
+  },
+  
+  "status": "Status",
+  "@status": {
+    "description": "Status label"
+  },
+  
+  "description": "Description",
+  "@description": {
+    "description": "Description label"
+  },
+  
+  "notes": "Notes",
+  "@notes": {
+    "description": "Notes label"
+  },
+  
+  "remark": "Remark",
+  "@remark": {
+    "description": "Remark label"
+  },
+  
+  "automaticPrioritySystem": "Automatic Priority System",
+  "@automaticPrioritySystem": {
+    "description": "Automatic priority system title"
+  },
+  
+  "prioritySystemDescription": "Only EBU tasks with priority ≥55 appear here automatically. To add tasks below 55, mark them manually from the EBU section.",
+  "@prioritySystemDescription": {
+    "description": "Priority system explanation"
+  },
+  
+  "ebuEntries": "Business Opportunities (auto + manual priority)",
+  "@ebuEntries": {
+    "description": "EBU entries count description"
+  },
+  
+  "noPriorityTasks": "No Priority Tasks",
+  "@noPriorityTasks": {
+    "description": "No priority tasks message"
+  },
+  
+  "priorityTasksDescription": "EBU entries with priority ≥55 or manually marked as priority will appear here",
+  "@priorityTasksDescription": {
+    "description": "Priority tasks description"
+  },
+  
+  "currency": "Currency",
+  "@currency": {
+    "description": "Currency setting"
+  },
+  
+  "selectCurrency": "Select your preferred currency",
+  "@selectCurrency": {
+    "description": "Currency selection prompt"
+  },
+  
+  "indianRupee": "Indian Rupee (₹)",
+  "@indianRupee": {
+    "description": "Indian Rupee currency option"
+  },
+  
+  "usDollar": "US Dollar ($)",
+  "@usDollar": {
+    "description": "US Dollar currency option"
+  },
+  
+  "euro": "Euro (€)",
+  "@euro": {
+    "description": "Euro currency option"
+  },
+  
+  "britishPound": "British Pound (£)",
+  "@britishPound": {
+    "description": "British Pound currency option"
+  },
+  
+  "currencyChanged": "Currency changed to",
+  "@currencyChanged": {
+    "description": "Currency change confirmation message"
+  }
+}

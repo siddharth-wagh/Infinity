@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Summary - {{ date }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #0B3D91 0%, #1a5490 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .greeting {
+            padding: 30px;
+            background: linear-gradient(135deg, #f8fafc 0%, #e8eef5 100%);
+            border-bottom: 3px solid #D8B04E;
+        }
+        
+        .greeting h2 {
+            color: #0B3D91;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .greeting p {
+            color: #555;
+            font-size: 16px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: white;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #e8eef5 100%);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid #D8B04E;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-card .icon {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+        
+        .stat-card .label {
+            color: #666;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .stat-card .value {
+            color: #0B3D91;
+            font-size: 32px;
+            font-weight: 700;
+            line-height: 1;
+        }
+        
+        .section {
+            padding: 30px;
+            border-bottom: 1px solid #e8eef5;
+        }
+        
+        .section:last-child {
+            border-bottom: none;
+        }
+        
+        .section h3 {
+            color: #0B3D91;
+            font-size: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section h3::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: #D8B04E;
+            border-radius: 2px;
+        }
+        
+        .list-item {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #D8B04E;
+            transition: background 0.3s ease;
+        }
+        
+        .list-item:hover {
+            background: #e8eef5;
+        }
+        
+        .list-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .list-item strong {
+            color: #0B3D91;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .list-item p {
+            color: #666;
+            font-size: 14px;
+            margin: 0;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-style: italic;
+        }
+        
+        .footer {
+            background: #f8fafc;
+            padding: 30px;
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .footer strong {
+            color: #0B3D91;
+            display: block;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        .badge-high {
+            background: #fee;
+            color: #d00;
+        }
+        
+        .badge-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .badge-low {
+            background: #d4edda;
+            color: #155724;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>📊 Daily Summary Report</h1>
+            <p>{{ date }}</p>
+        </div>
+        
+        <!-- Greeting -->
+        <div class="greeting">
+            <h2>Hello {{ mfd_name or 'there' }}! 👋</h2>
+            <p>Here's your comprehensive daily summary for {{ date }}. Keep up the great work!</p>
+        </div>
+        
+        <!-- Statistics Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="icon">📋</div>
+                <div class="label">Total Tasks</div>
+                <div class="value">{{ summary_data.get('total_tasks', 0) }}</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="icon">✅</div>
+                <div class="label">Completed</div>
+                <div class="value">{{ summary_data.get('completed_tasks', 0) }}</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="icon">👥</div>
+                <div class="label">New Clients</div>
+                <div class="value">{{ summary_data.get('new_clients', 0) }}</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="icon">💼</div>
+                <div class="label">EBUs</div>
+                <div class="value">{{ summary_data.get('ebus', 0) }}</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="icon">📞</div>
+                <div class="label">Touchpoints</div>
+                <div class="value">{{ summary_data.get('touchpoints', 0) }}</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="icon">₹</div>
+                <div class="label">Total AUM</div>
+                <div class="value">{{ summary_data.get('total_aum', '0') }}</div>
+            </div>
+        </div>
+        
+        <!-- Pending Tasks -->
+        {% if summary_data.get('pending_tasks') %}
+        <div class="section">
+            <h3>⏰ Pending Tasks</h3>
+            {% for task in summary_data.pending_tasks %}
+            <div class="list-item">
+                <strong>{{ task.title }}
+                    {% if task.priority == 'High' %}
+                    <span class="badge badge-high">HIGH</span>
+                    {% elif task.priority == 'Medium' %}
+                    <span class="badge badge-medium">MEDIUM</span>
+                    {% else %}
+                    <span class="badge badge-low">LOW</span>
+                    {% endif %}
+                </strong>
+                <p>Due: {{ task.due_date }} | Client: {{ task.client_name or 'N/A' }}</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        <!-- Today's Touchpoints -->
+        {% if summary_data.get('todays_touchpoints') %}
+        <div class="section">
+            <h3>🤝 Today's Touchpoints</h3>
+            {% for tp in summary_data.todays_touchpoints %}
+            <div class="list-item">
+                <strong>{{ tp.client_name }} - {{ tp.mode }}</strong>
+                <p>{{ tp.summary }}</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        <!-- Recent EBUs -->
+        {% if summary_data.get('recent_ebus') %}
+        <div class="section">
+            <h3>💼 Recent EBUs</h3>
+            {% for ebu in summary_data.recent_ebus %}
+            <div class="list-item">
+                <strong>{{ ebu.client_name }}</strong>
+                <p>{{ ebu.transaction_type }} - ₹{{ ebu.amount }} | Due: {{ ebu.renewal_date }}</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        <!-- New Leads -->
+        {% if summary_data.get('new_leads') %}
+        <div class="section">
+            <h3>🎯 New Leads (NCAs)</h3>
+            {% for nca in summary_data.new_leads %}
+            <div class="list-item">
+                <strong>{{ nca.name }}</strong>
+                <p>{{ nca.product_type }} - Expected: ₹{{ nca.expected_amount }} | Follow-up: {{ nca.next_follow_up }}</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        <!-- Achievements -->
+        {% if summary_data.get('achievements') %}
+        <div class="section">
+            <h3>🏆 Today's Achievements</h3>
+            {% for achievement in summary_data.achievements %}
+            <div class="list-item">
+                <strong>{{ achievement }}</strong>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        <!-- Footer -->
+        <div class="footer">
+            <strong>Compass - Advisor 360</strong>
+            <p>Your intelligent business management platform</p>
+            <p style="margin-top: 15px; font-size: 12px; color: #999;">
+                This is an automated daily summary. For support, contact your system administrator.
+            </p>
+        </div>
+    </div>
+</body>
+</html>
+
+
+
+
+
+
+
+

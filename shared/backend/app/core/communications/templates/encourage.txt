@@ -1,0 +1,21 @@
+Hello {{ contact.name }},
+
+I wanted to reach out and encourage you on your financial journey. Every step forward counts!
+
+Let's work together to achieve your goals.
+
+Best regards,
+{{ advisor_name }}
+
+
+
+
+
+
+
+
+
+
+
+
+

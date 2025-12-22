@@ -1,0 +1,19 @@
+🎉 Congratulations, {{ contact.name }}!
+
+Your financial progress has been outstanding! Keep up the excellent work.
+
+Best regards,
+{{ advisor_name }}
+
+
+
+
+
+
+
+
+
+
+
+
+

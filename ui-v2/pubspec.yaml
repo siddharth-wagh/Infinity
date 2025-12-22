@@ -1,0 +1,89 @@
+name: advisor_360
+description: "A new Flutter project."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.8.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  hooks_riverpod: ^2.5.0
+  flutter_hooks: ^0.20.4
+  go_router: ^13.0.0
+  fl_chart: ^0.66.0
+  timeline_tile: ^2.0.0
+  intl: ^0.20.2
+  http: ^1.1.2
+  flutter_localizations:
+    sdk: flutter
+  supabase_flutter: ^2.9.1
+  shared_preferences: ^2.2.2
+  android_alarm_manager_plus: ^4.0.0
+  file_picker: ^8.0.0
+  lottie: ^3.1.0
+  printing: ^5.12.0
+  pdf: ^3.10.7
+  excel: ^4.0.6
+  spreadsheet_decoder: ^2.3.0
+  csv: ^6.0.0
+  image_picker: ^1.1.2
+  speech_to_text: ^7.0.0
+  record: 4.4.0
+  flutter_tts: ^3.8.5
+  permission_handler: ^11.4.0
+  path_provider: ^2.1.0
+  freezed: ^2.5.8
+  json_annotation: ^4.9.0
+  build_runner: ^2.4.14
+  json_serializable: ^6.9.5
+  flutter_local_notifications: ^17.0.0
+  timezone: ^0.9.4
+  uuid: ^4.5.1
+  flutter_dotenv: ^5.1.0
+  mailer: ^6.0.1
+  universal_html: ^2.2.4
+  model_viewer_plus: ^1.7.0
+  audioplayers: ^6.0.0
+  video_player: ^2.8.6
+  googleapis: ^12.0.0
+  googleapis_auth: ^1.5.0
+  google_sign_in: ^6.2.1
+  url_launcher: ^6.3.2
+  flutter_markdown: ^0.7.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  generate: true
+
+  assets:
+    - assets/images/
+    - assets/animations/
+    - assets/data/
+    - assets/audio/
+    - assets/video/
+    - assets/logo/
+    - assets/fonts/
+    - assets/whisper/
+    - assets/textures/
+    - config.env
+
+  fonts:
+    - family: SF Pro Display
+      fonts:
+        - asset: assets/fonts/sf-pro-display/SFPRODISPLAYREGULAR.OTF
+          weight: 400
+        - asset: assets/fonts/sf-pro-display/SFPRODISPLAYMEDIUM.OTF
+          weight: 500
+        - asset: assets/fonts/sf-pro-display/SFPRODISPLAYBOLD.OTF
+          weight: 600
+        - asset: assets/fonts/sf-pro-display/SFPRODISPLAYBOLD.OTF
+          weight: 700

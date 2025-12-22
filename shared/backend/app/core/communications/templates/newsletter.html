@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Financial Insights</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            border-bottom: 3px solid #2E8B57;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            color: #2E8B57;
+            margin: 0;
+        }
+        .section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            border-left: 4px solid #2E8B57;
+        }
+        .section h2 {
+            color: #2E8B57;
+            margin-top: 0;
+        }
+        .highlight {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            color: #666;
+            font-size: 14px;
+        }
+        .cta-button {
+            display: inline-block;
+            background-color: #2E8B57;
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Weekly Financial Insights</h1>
+            <p>Your trusted guide to financial success</p>
+        </div>
+
+        <div class="section">
+            <h2>📈 Market Update</h2>
+            <p>{{ markets }}</p>
+        </div>
+
+        <div class="section">
+            <h2>💡 Key Insight</h2>
+            <p>{{ insight }}</p>
+        </div>
+
+        <div class="section">
+            <h2>🎯 Action Items</h2>
+            <p>{{ action }}</p>
+        </div>
+
+        <div class="highlight">
+            <strong>💼 Need personalized advice?</strong><br>
+            I'm here to help you navigate your financial journey. Let's discuss your goals and create a plan that works for you.
+        </div>
+
+        <div class="footer">
+            <p>Best regards,<br>
+            <strong>{{ advisor_name }}</strong><br>
+            Financial Advisor</p>
+            
+            <p style="font-size: 12px; color: #999;">
+                This email was sent to you because you opted in to receive financial insights.<br>
+                To unsubscribe, reply with "UNSUBSCRIBE" in the subject line.
+            </p>
+        </div>
+    </div>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+

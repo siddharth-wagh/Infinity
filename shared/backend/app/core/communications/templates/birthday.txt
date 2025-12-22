@@ -1,0 +1,25 @@
+🎉 Happy Birthday, {{ contact.name }}! 🎂
+
+Wishing you a fantastic day filled with joy and success! 
+
+As your financial advisor, I'm here to help you achieve your dreams and build a secure future. Let's make this year your best one yet!
+
+Best regards,
+{{ advisor_name }}
+Financial Advisor
+
+---
+This message was sent automatically. To opt-out, reply STOP.
+
+
+
+
+
+
+
+
+
+
+
+
+
