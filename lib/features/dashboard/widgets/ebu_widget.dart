@@ -20,7 +20,7 @@ class EbuWidget extends ConsumerWidget {
           children: [
             Row(
               children: [
-                const Text('Recent EBUs', style: TextStyle(fontWeight: FontWeight.w700)),
+                const Text('Recent Business Opportunities', style: TextStyle(fontWeight: FontWeight.w700)),
                 const Spacer(),
                 TextButton(
                   onPressed: () => context.go('/ebu'),
@@ -76,10 +76,72 @@ class _EbuTile extends ConsumerWidget {
           return Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis);
         },
       ),
-      subtitle: Text('${entry.product ?? 'EBU'} • ₹${entry.amount.toStringAsFixed(0)}'),
-      trailing: Text('${entry.date.day}/${entry.date.month}'),
+      subtitle: Text('${entry.product ?? 'Business Opportunity'} • ₹${entry.amount.toStringAsFixed(0)}'),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('${entry.date.day}/${entry.date.month}'),
+          const SizedBox(width: 8),
+          IconButton(
+            icon: const Icon(Icons.delete, size: 20),
+            color: Colors.red,
+            onPressed: () => _showDeleteConfirmation(context, ref, entry),
+            tooltip: 'Delete Business Opportunity',
+          ),
+        ],
+      ),
       onTap: () => context.go('/ebu'),
     );
+  }
+
+  void _showDeleteConfirmation(BuildContext context, WidgetRef ref, EBU entry) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Row(
+          children: [
+            Icon(Icons.warning, color: Colors.red),
+            SizedBox(width: 12),
+            Text('Delete Business Opportunity'),
+          ],
+        ),
+        content: Text('Are you sure you want to delete this business opportunity?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              Navigator.of(context).pop();
+              await _deleteEbu(context, ref, entry);
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            child: const Text('Delete', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _deleteEbu(BuildContext context, WidgetRef ref, EBU entry) async {
+    try {
+      final supabaseService = ref.read(supabaseDataServiceProvider);
+      await supabaseService.deleteEBUEntry(entry.id);
+      ref.invalidate(ebuEntriesProvider);
+      
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Business opportunity deleted successfully'), backgroundColor: Colors.green),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error deleting business opportunity: $e'), backgroundColor: Colors.red),
+        );
+      }
+    }
   }
 }
 
@@ -93,7 +155,7 @@ class _EmptyState extends StatelessWidget {
         children: const [
           Icon(Icons.inbox, color: Colors.grey),
           SizedBox(height: 8),
-          Text('No EBUs yet', style: TextStyle(color: Colors.grey)),
+          Text('No Business Opportunities yet', style: TextStyle(color: Colors.grey)),
         ],
       ),
     );

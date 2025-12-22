@@ -66,22 +66,13 @@ class TaskListWidget extends StatelessWidget {
   }
 
   Widget _buildTaskList(BuildContext context) {
-    // Sort tasks using the new priority algorithm
+    // Filter out completed tasks - they should not be visible in main dashboard
     final now = DateTime.now();
-    final sortedTasks = List<Task>.from(tasks)
+    final activeTasks = tasks.where((task) => task.status != TaskStatus.completed).toList();
+    
+    // Sort active tasks using the priority algorithm
+    final sortedTasks = List<Task>.from(activeTasks)
       ..sort((a, b) {
-        // First, handle completed tasks (always at the bottom)
-        if (a.status == TaskStatus.completed && b.status != TaskStatus.completed) {
-          return 1;
-        }
-        if (b.status == TaskStatus.completed && a.status != TaskStatus.completed) {
-          return -1;
-        }
-        if (a.status == TaskStatus.completed && b.status == TaskStatus.completed) {
-          // For completed tasks, sort by due date (most recent first)
-          return DateTime.parse(b.dueDate).compareTo(DateTime.parse(a.dueDate));
-        }
-        
         // Calculate priority score for pending tasks
         final aDueDate = DateTime.parse(a.dueDate);
         final bDueDate = DateTime.parse(b.dueDate);

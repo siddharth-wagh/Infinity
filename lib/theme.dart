@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+// import 'package:google_fonts/google_fonts.dart';
 import 'theme_tokens.dart';
 
 class AppTheme {
@@ -35,80 +35,97 @@ class AppTheme {
   static const Color errorColor = Color(0xFFD32F2F);
   static const Color infoColor = skyBlue;
 
-  // Text styles with Inter font; headings bold, body 14, captions small, WCAG-friendly
+  // Text styles with SF Pro Display font; headings bold, body 14, captions small, WCAG-friendly
+  static const String _fontFamily = 'SF Pro Display';
+  
   static TextTheme _buildTextTheme(TextTheme base, Color onSurface) {
     return base.copyWith(
-      displayLarge: GoogleFonts.inter(
+      displayLarge: TextStyle(
+        fontFamily: _fontFamily,
         fontSize: 57,
         fontWeight: FontWeight.w700,
         color: onSurface,
       ),
-      displayMedium: GoogleFonts.inter(
+      displayMedium: TextStyle(
+        fontFamily: _fontFamily,
         fontSize: 45,
         fontWeight: FontWeight.w700,
         color: onSurface,
       ),
-      displaySmall: GoogleFonts.inter(
+      displaySmall: TextStyle(
+        fontFamily: _fontFamily,
         fontSize: 36,
         fontWeight: FontWeight.w700,
         color: onSurface,
       ),
-      headlineLarge: GoogleFonts.inter(
+      headlineLarge: TextStyle(
+        fontFamily: _fontFamily,
         fontSize: 32,
         fontWeight: FontWeight.w700,
         color: onSurface,
       ),
-      headlineMedium: GoogleFonts.inter(
+      headlineMedium: TextStyle(
+        fontFamily: _fontFamily,
         fontSize: 28,
         fontWeight: FontWeight.w700,
         color: onSurface,
       ),
-      headlineSmall: GoogleFonts.inter(
+      headlineSmall: TextStyle(
+        fontFamily: _fontFamily,
         fontSize: 24,
         fontWeight: FontWeight.w700,
         color: onSurface,
       ),
-      titleLarge: GoogleFonts.inter(
+      titleLarge: TextStyle(
+        fontFamily: _fontFamily,
         fontSize: 22,
         fontWeight: FontWeight.w500,
         color: onSurface,
       ),
-      titleMedium: GoogleFonts.inter(
+      titleMedium: TextStyle(
+        fontFamily: _fontFamily,
         fontSize: 16,
         fontWeight: FontWeight.w500,
         color: onSurface,
       ),
-      titleSmall: GoogleFonts.inter(
+      titleSmall: TextStyle(
+        fontFamily: _fontFamily,
         fontSize: 14,
         fontWeight: FontWeight.w500,
         color: onSurface,
       ),
-      bodyLarge: GoogleFonts.inter(
+      bodyLarge: TextStyle(
+        fontFamily: _fontFamily,
         fontSize: 14,
         fontWeight: FontWeight.w400,
         color: onSurface,
       ),
-      bodyMedium: GoogleFonts.inter(
+      bodyMedium: TextStyle(
+        fontFamily: _fontFamily,
         fontSize: 14,
         fontWeight: FontWeight.w400,
         color: onSurface,
       ),
-      bodySmall: GoogleFonts.inter(
+      bodySmall: TextStyle(
+        fontFamily: _fontFamily,
         fontSize: 12,
         fontWeight: FontWeight.w400,
         color: onSurface.withOpacity(0.8),
       ),
-      labelLarge: GoogleFonts.inter(
+      labelLarge: TextStyle(
+        fontFamily: _fontFamily,
         fontSize: 14,
         fontWeight: FontWeight.w500,
         color: onSurface,
       ),
-      labelMedium: GoogleFonts.inter(
+      labelMedium: TextStyle(
+        fontFamily: _fontFamily,
         fontSize: 12,
         fontWeight: FontWeight.w500,
         color: onSurface,
       ),
-      labelSmall: GoogleFonts.inter(
+      labelSmall: TextStyle(
+        fontFamily: _fontFamily,
         fontSize: 11,
         fontWeight: FontWeight.w500,
         color: onSurface,
@@ -120,6 +137,7 @@ class AppTheme {
   static final ThemeData lightTheme = ThemeData(
     useMaterial3: true,
     brightness: Brightness.light,
+    fontFamily: _fontFamily,
     colorScheme: ColorScheme.fromSeed(
       seedColor: primaryNavy,
       brightness: Brightness.light,
@@ -139,7 +157,8 @@ class AppTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8),
         ),
-        textStyle: GoogleFonts.inter(
+        textStyle: const TextStyle(
+          fontFamily: _fontFamily,
           fontSize: 14,
           fontWeight: FontWeight.w500,
         ),
@@ -151,7 +170,7 @@ class AppTheme {
         side: const BorderSide(color: primaryNavy),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        textStyle: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500),
+        textStyle: const TextStyle(fontFamily: _fontFamily, fontSize: 14, fontWeight: FontWeight.w500),
       ),
     ),
     cardTheme: CardThemeData(
@@ -168,7 +187,8 @@ class AppTheme {
       foregroundColor: lightOnSurface,
       elevation: 0,
       centerTitle: false,
-      titleTextStyle: GoogleFonts.inter(
+      titleTextStyle: TextStyle(
+        fontFamily: _fontFamily,
         color: lightOnSurface,
         fontSize: 20,
         fontWeight: FontWeight.w600,
@@ -208,15 +228,16 @@ class AppTheme {
     ),
     dataTableTheme: const DataTableThemeData(
       headingRowColor: MaterialStatePropertyAll(Color(0xFF1A237E)),
-      headingTextStyle: TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
-      dataTextStyle: TextStyle(fontSize: 14),
+      headingTextStyle: TextStyle(fontFamily: _fontFamily, color: Colors.white, fontWeight: FontWeight.w700),
+      dataTextStyle: TextStyle(fontFamily: _fontFamily, fontSize: 14),
       dividerThickness: 0.5,
     ),
     chipTheme: ChipThemeData(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8),
       ),
-      labelStyle: GoogleFonts.inter(
+      labelStyle: const TextStyle(
+        fontFamily: _fontFamily,
         fontSize: 12,
         fontWeight: FontWeight.w500,
       ),
@@ -236,6 +257,7 @@ class AppTheme {
   static final ThemeData darkTheme = ThemeData(
     useMaterial3: true,
     brightness: Brightness.dark,
+    fontFamily: _fontFamily,
     colorScheme: ColorScheme.fromSeed(
       seedColor: primaryNavy,
       brightness: Brightness.dark,
@@ -255,7 +277,8 @@ class AppTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8),
         ),
-        textStyle: GoogleFonts.inter(
+        textStyle: const TextStyle(
+          fontFamily: _fontFamily,
           fontSize: 14,
           fontWeight: FontWeight.w500,
         ),
@@ -267,7 +290,7 @@ class AppTheme {
         side: const BorderSide(color: Colors.white70),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        textStyle: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500),
+        textStyle: const TextStyle(fontFamily: _fontFamily, fontSize: 14, fontWeight: FontWeight.w500),
       ),
     ),
     cardTheme: CardThemeData(
@@ -284,7 +307,8 @@ class AppTheme {
       foregroundColor: darkOnSurface,
       elevation: 0,
       centerTitle: false,
-      titleTextStyle: GoogleFonts.inter(
+      titleTextStyle: TextStyle(
+        fontFamily: _fontFamily,
         color: darkOnSurface,
         fontSize: 20,
         fontWeight: FontWeight.w600,
@@ -324,15 +348,16 @@ class AppTheme {
     ),
     dataTableTheme: DataTableThemeData(
       headingRowColor: const MaterialStatePropertyAll(Color(0xFF0F154F)),
-      headingTextStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
-      dataTextStyle: GoogleFonts.inter(fontSize: 14, color: darkOnSurface),
+      headingTextStyle: const TextStyle(fontFamily: _fontFamily, color: Colors.white, fontWeight: FontWeight.w700),
+      dataTextStyle: TextStyle(fontFamily: _fontFamily, fontSize: 14, color: darkOnSurface),
       dividerThickness: 0.5,
     ),
     chipTheme: ChipThemeData(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8),
       ),
-      labelStyle: GoogleFonts.inter(
+      labelStyle: const TextStyle(
+        fontFamily: _fontFamily,
         fontSize: 12,
         fontWeight: FontWeight.w500,
       ),

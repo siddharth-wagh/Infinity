@@ -18,10 +18,9 @@ migrate_working_dir/
 *.iws
 .idea/
 
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-#.vscode/
+# VS Code / Cursor
+.vscode/
+.cursor/
 
 # Flutter/Dart/Pub related
 **/doc/api/
@@ -32,6 +31,11 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+*.dart.js
+*.dart.js_
+*.info.json
+*.js.deps
+*.js.map
 
 # Symbolication related
 app.*.symbols
@@ -43,4 +47,110 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+/android/.gradle/
+/android/local.properties
+/android/app/local.properties
+
+# iOS
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/Flutter/Flutter.framework
+**/ios/Flutter/Flutter.podspec
+**/ios/ServiceDefinitions.json
+**/ios/Runner/GeneratedPluginRegistrant.*
+
+# macOS
+**/macos/Flutter/GeneratedPluginRegistrant.swift
+**/macos/Flutter/ephemeral
+
+# Windows
+**/windows/flutter/ephemeral
+
+# Linux
+**/linux/flutter/ephemeral
+
+# Web
+/web/*.js
+/web/*.js.map
+/web/*.js.deps
+
+# Environment files
+.env
+.env.local
+.env.*.local
+config.env
+*.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+.venv
+pip-log.txt
+pip-delete-this-directory.txt
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+*.egg
+.eggs/
+
+# Backend specific
+backend/logs/
+backend/__pycache__/
+backend/.pytest_cache/
+backend/.coverage
+backend/venv/
+backend/env/
+
+# Build outputs
+dist/
+build/
+*.zip
+*.exe
+*.apk
+*.aab
+*.ipa
+*.dmg
+*.pkg
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS files
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Supabase
+supabase/.branches/
+supabase/.temp/
+
+# Vercel
 .vercel
+
+# Large binary files (exceed GitHub 100MB limit)
+assets/whisper/ggml-base.en.bin
+*.bin

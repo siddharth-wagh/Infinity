@@ -2,23 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../data/models.dart';
-import '../tools/retirement_calculator.dart';
-import '../tools/education_calculator.dart';
-import '../tools/surplus_calculator.dart';
+import '../goal_identification/retirement_calculator.dart';
+import '../goal_identification/child_education_calculator_new.dart';
+import '../goal_identification/surplus_calculator.dart';
 import '../../shared/section_card.dart';
 import 'package:animations/animations.dart';
 import '../../data/providers.dart';
+import '../../shared/uppercase_text_formatter.dart';
 
-class ToolsScreen extends ConsumerStatefulWidget {
+class GoalIdentificationScreen extends ConsumerStatefulWidget {
   final String clientId;
 
-  const ToolsScreen({super.key, required this.clientId});
+  const GoalIdentificationScreen({super.key, required this.clientId});
 
   @override
-  ConsumerState<ToolsScreen> createState() => _ToolsScreenState();
+  ConsumerState<GoalIdentificationScreen> createState() => _GoalIdentificationScreenState();
 }
 
-class _ToolsScreenState extends ConsumerState<ToolsScreen> {
+class _GoalIdentificationScreenState extends ConsumerState<GoalIdentificationScreen> {
   final _formKey = GlobalKey<FormState>();
   final _notesController = TextEditingController();
   DateTime? _selectedDate;
@@ -108,10 +109,12 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
               ),
               const SizedBox(height: 16),
               TextFormField(
-                controller: _notesController,
+controller: _notesController,
                 decoration: const InputDecoration(
                   labelText: 'Notes',
-                  border: OutlineInputBorder(),
+                  border: OutlineInputBorder(,
+inputFormatters: [UppercaseTextFormatter()],
+),
                   hintText: 'Enter any observations or results...',
                 ),
                 maxLines: 3,
@@ -134,6 +137,7 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
                 // Add new tool usage
                 final newTool = UsedTool(
                   id: DateTime.now().millisecondsSinceEpoch.toString(),
+                  clientId: widget.clientId, // Add this line
                   type: _selectedType,
                   date: _selectedDate!,
                   notes: _notesController.text.isEmpty ? null : _notesController.text,
@@ -143,6 +147,7 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
               } else {
                 // Update existing tool usage
                 final updatedTool = tool.copyWith(
+                  clientId: widget.clientId, // Add this line
                   type: _selectedType,
                   date: _selectedDate!,
                   notes: _notesController.text.isEmpty ? null : _notesController.text,
@@ -171,6 +176,10 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
         return 'Human Life Value (HLV) Calculator';
       case ToolType.surplus:
         return 'Surplus Calculator';
+      case ToolType.cashSurplus:
+        return 'Cash Surplus Calculator';
+      case ToolType.childEducation:
+        return 'Child Education Calculator';
       case ToolType.other:
         return 'Other Tool';
     }
@@ -184,6 +193,10 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
         return Icons.person;
       case ToolType.surplus:
         return Icons.calculate;
+      case ToolType.cashSurplus:
+        return Icons.account_balance_wallet;
+      case ToolType.childEducation:
+        return Icons.school;
       case ToolType.other:
         return Icons.build;
     }
@@ -192,10 +205,14 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
   Color _getToolColor(ToolType type) {
     switch (type) {
       case ToolType.risk:
-        return Colors.orange;
+        return Colors.purple;
       case ToolType.hlv:
         return Colors.blue;
       case ToolType.surplus:
+        return Colors.green;
+      case ToolType.cashSurplus:
+        return Colors.orange;
+      case ToolType.childEducation:
         return Colors.green;
       case ToolType.other:
         return Colors.grey;
@@ -208,7 +225,7 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Tools'),
+        title: const Text('Goal Identification'),
         actions: [
           IconButton(
             tooltip: 'Retirement Calculator',
@@ -326,7 +343,7 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
                             PageRouteBuilder(
                               transitionDuration: const Duration(milliseconds: 350),
                               reverseTransitionDuration: const Duration(milliseconds: 250),
-                              pageBuilder: (_, __, ___) => EducationCalculatorScreen(clientId: widget.clientId),
+                              pageBuilder: (_, __, ___) => ChildEducationCalculatorNewScreen(clientId: widget.clientId),
                               transitionsBuilder: (_, animation, secondary, child) {
                                 return SharedAxisTransition(
                                   animation: animation,
@@ -379,9 +396,9 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
                       children: [
                         Icon(Icons.build, size: 64, color: Colors.grey),
                         SizedBox(height: 16),
-                        Text('No tools used yet', style: TextStyle(fontSize: 18, color: Colors.grey)),
+                        Text('No goal identification tools used yet', style: TextStyle(fontSize: 18, color: Colors.grey)),
                         SizedBox(height: 8),
-                        Text('Track which tools you use with this client', style: TextStyle(color: Colors.grey)),
+                        Text('Track which goal identification tools you use with this client', style: TextStyle(color: Colors.grey)),
                       ],
                     ),
                   ),
@@ -481,7 +498,7 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        heroTag: 'toolsFab_${widget.clientId}',
+        heroTag: 'goalIdentificationFab_${widget.clientId}',
         onPressed: _showAddToolDialog,
         child: const Icon(Icons.add),
       ),

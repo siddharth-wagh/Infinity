@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
+import '../../theme.dart';
 
 class NcaEbuSelectionScreen extends StatelessWidget {
   const NcaEbuSelectionScreen({super.key});
@@ -7,71 +10,127 @@ class NcaEbuSelectionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isSmall = screenWidth <= 450; // 325/375/425 fall in here
-    // Card sizing based on screen width
-    final double horizontalPadding = isSmall ? 12 : 24;
-    final double cardWidth = isSmall ? (screenWidth - (horizontalPadding * 2)) : 240;
-    final double cardHeight = isSmall ? 140 : 240;
-    
+    final Size screenSize = MediaQuery.of(context).size;
+    final bool isSmall = screenSize.width <= 450;
+    final double horizontalPadding = isSmall ? 16.0 : 24.0;
+    final double cardWidth = isSmall ? 200.0 : 240.0;
+    final double cardHeight = isSmall ? 200.0 : 240.0;
+
     return Scaffold(
+      backgroundColor: Colors.grey[50],
       appBar: AppBar(
-        title: const Text('Select Module'),
+        backgroundColor: Colors.white,
+        elevation: 0,
+        shadowColor: Colors.black.withValues(alpha: 0.05),
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back, color: Colors.grey[800]),
+          onPressed: () => context.go('/dashboard'),
+          tooltip: 'Back to Dashboard',
+        ),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primary,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(Icons.apps, color: Colors.white, size: 24),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              'Module Selection',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+                color: Colors.grey[800],
+              ),
+            ),
+          ],
+        ),
         automaticallyImplyLeading: false,
       ),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.all(horizontalPadding),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Text(
-                'Choose a module to work with',
-                style: isSmall ? theme.textTheme.titleMedium : theme.textTheme.headlineSmall,
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: isSmall ? 20 : 40),
-              Wrap(
-                spacing: 16,
-                runSpacing: 16,
-                alignment: WrapAlignment.center,
+      body: Stack(
+        children: [
+          // Main content
+          Center(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.all(horizontalPadding),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  _buildModuleCard(
-                    context,
-                    title: 'Dashboard',
-                    subtitle: 'Overview & Analytics',
-                    icon: Icons.dashboard,
-                    color: theme.colorScheme.tertiary,
-                    onTap: () => context.go('/dashboard'),
-                    width: cardWidth,
-                    height: cardHeight,
+                  Container(
+                    padding: const EdgeInsets.all(32),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.05),
+                          blurRadius: 20,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          'Choose a module to work with',
+                          style: TextStyle(
+                            fontSize: isSmall ? 20 : 28,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.grey[800],
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'Select the module you want to access',
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: Colors.grey[600],
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
                   ),
-                  _buildModuleCard(
-                    context,
-                    title: 'NCA',
-                    subtitle: 'New Client Acquisition',
-                    icon: Icons.person_add,
-                    color: theme.colorScheme.primary,
-                    onTap: () => context.go('/nca'),
-                    width: cardWidth,
-                    height: cardHeight,
-                  ),
-                  _buildModuleCard(
-                    context,
-                    title: 'EBU',
-                    subtitle: 'Existing Business Update',
-                    icon: Icons.business,
-                    color: theme.colorScheme.secondary,
-                    onTap: () => context.go('/ebu'),
-                    width: cardWidth,
-                    height: cardHeight,
+                  SizedBox(height: isSmall ? 32 : 48),
+                  Wrap(
+                    spacing: 16,
+                    runSpacing: 16,
+                    alignment: WrapAlignment.center,
+                    children: [
+                      _buildModuleCard(
+                        context,
+                        title: 'Dashboard',
+                        subtitle: 'Overview & Analytics',
+                        icon: Icons.dashboard,
+                        color: theme.colorScheme.tertiary,
+                        onTap: () => context.go('/dashboard'),
+                        width: cardWidth,
+                        height: cardHeight,
+                      ),
+                      _buildModuleCard(
+                        context,
+                        title: 'Broker Diary',
+                        subtitle: 'NCA & EBU Management',
+                        icon: Icons.calendar_today,
+                        color: theme.colorScheme.primary,
+                        onTap: () => context.go('/broker-diary'),
+                        width: cardWidth,
+                        height: cardHeight,
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
+            ),
           ),
-        ),
+          
+
+        ],
       ),
     );
   }
@@ -96,42 +155,67 @@ class NcaEbuSelectionScreen extends StatelessWidget {
     
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Card(
-        elevation: 4,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        width: effectiveWidth,
+        height: effectiveHeight, // Always use fixed height to prevent overflow
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.08),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
+            ),
+          ],
         ),
         child: Container(
-          width: effectiveWidth,
-          height: isSmall ? null : effectiveHeight,
-          padding: EdgeInsets.all(isSmall ? 14 : 24),
+          padding: EdgeInsets.all(isSmall ? 20 : 32),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
-              CircleAvatar(
-                radius: avatarRadius,
-                backgroundColor: color.withOpacity(0.2),
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      color.withValues(alpha: 0.1),
+                      color.withValues(alpha: 0.05),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: color.withValues(alpha: 0.2),
+                    width: 1,
+                  ),
+                ),
                 child: Icon(
                   icon,
-                  size: iconSize,
+                  size: iconSize + 8,
                   color: color,
                 ),
               ),
-              SizedBox(height: isSmall ? 10 : 24),
+              SizedBox(height: isSmall ? 16 : 24),
               Text(
                 title,
-                style: (isSmall ? theme.textTheme.titleMedium : theme.textTheme.headlineMedium)?.copyWith(
+                style: TextStyle(
+                  fontSize: isSmall ? 18 : 22,
                   color: color,
                   fontWeight: FontWeight.bold,
                 ),
+                textAlign: TextAlign.center,
               ),
-              SizedBox(height: isSmall ? 6 : 8),
+              SizedBox(height: isSmall ? 8 : 12),
               Text(
                 subtitle,
-                style: (isSmall ? theme.textTheme.bodyMedium : theme.textTheme.bodyLarge)?.copyWith(
-                  color: theme.colorScheme.onSurface.withOpacity(0.7),
+                style: TextStyle(
+                  fontSize: isSmall ? 13 : 15,
+                  color: Colors.grey[600],
+                  fontWeight: FontWeight.w500,
                 ),
                 textAlign: TextAlign.center,
                 maxLines: 2,

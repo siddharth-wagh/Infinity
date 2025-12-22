@@ -5,27 +5,77 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'data/providers.dart';
 import 'config.dart';
 import 'data/models.dart';
-// import 'services/auth_service.dart';
-import 'features/auth/login_screen.dart';
-import 'features/auth/register_screen.dart';
-import 'features/auth/forgot_password_screen.dart';
-import 'features/auth/modern_auth_screen.dart';
+import 'utils/pluralization.dart';
+import 'services/auth_service.dart';
+import 'features/auth/simple_auth_screen.dart';
+import 'features/auth/mfd_profile_setup.dart';
+import 'features/profile/mfd_profile_page.dart';
+import 'features/auth/welcome_animation_screen.dart';
 import 'features/clients/clients_screen.dart';
 import 'features/clients/import_clients_screen.dart';
+import 'features/clients/duplicate_management_screen.dart';
+import 'features/clients/comprehensive_import_screen.dart';
+import 'features/reminders/goal_reminders_screen.dart';
+import 'features/clients/add_client_screen.dart';
 import 'features/client_detail/client_profile_screen.dart';
 import 'features/client_detail/client_detail_screen.dart';
-import 'features/dashboard/nca_ebu_screen_fixed.dart';
+import 'features/client_detail/goals_screen.dart';
+import 'features/dashboard/notifications_page.dart';
+import 'features/dashboard/broker_diary_dashboard.dart';
+import 'features/dashboard/dashboard_screen.dart';
 import 'features/dashboard/nca_screen.dart';
 import 'features/dashboard/ebu_screen.dart';
+import 'features/dashboard/nca_ebu_screen.dart';
 import 'features/dashboard/nca_ebu_selection_screen.dart';
-import 'features/dashboard/notifications_page.dart';
+import 'features/touchpoints/new_touchpoint_screen.dart';
+import 'features/opportunities/opportunities_dashboard_screen.dart';
+import 'features/workdesk/workdesk_screen.dart';
+import 'features/calculators/faq_calculators_screen.dart';
+import 'features/activity_calendar/activity_calendar_page.dart';
+import 'features/dashboard/market_news_page.dart';
+import 'features/fund_bank/fund_bank_screen.dart';
+import 'features/fund_bank/fund_search_screen.dart';
+import 'features/fund_bank/fund_detail_screen.dart';
+import 'features/fund_bank/sip_calculator_screen.dart';
+// Shardul is now a floating button, not a separate route
+// import 'features/shardul/screens/shardul_screen.dart';
+import 'shared/shardul_wrapper.dart';
+import 'shared/universal_original_wrapper.dart';
+import 'features/shardul/screens/shardul_assistant_screen.dart';
+import 'features/diary_digitizer/diary_digitizer_screen.dart';
+import 'features/community/community_home_screen.dart';
+import 'features/wa_onboarding/wa_onboarding_screen.dart';
+import 'features/amc_meetings/amc_meetings_screen.dart';
+import 'features/amc_meetings/create_meeting_screen.dart';
+import 'features/amc_meetings/meeting_detail_screen.dart';
+import 'features/prospecting/client_segments_screen.dart';
+import 'features/documents/documents_screen.dart';
+import 'features/voice_journal/voice_journal_screen.dart';
+import 'features/daily_updates/daily_updates_screen.dart';
+import 'features/rewards/rewards_screen.dart';
+import 'features/smart_whatsapp/smart_whatsapp_screen.dart';
+import 'features/growth_analysis/growth_analysis_screen.dart';
+import 'features/folio_reconciliation/folio_reconciliation_screen.dart';
+import 'features/client_stories/client_stories_screen.dart';
+
 import 'features/splash/splash_screen.dart';
 import 'features/broker/broker_profile_screen.dart';
 import 'features/home/mobile_home.dart';
-import 'features/tools/seed_data_screen.dart';
+import 'features/goal_identification/seed_data_screen.dart';
+import 'features/goal_identification/tools_screen.dart';
+import 'features/goal_identification/calculators/las/las_page.dart';
+import 'features/gamification/achievements_page.dart';
+import 'features/settings/settings_screen.dart';
+import 'features/resources/resources_page.dart';
+import 'features/goals/mfd_goals_screen.dart';
+import 'features/admin/admin_auth_screen.dart';
+import 'features/admin/admin_dashboard.dart';
+import 'features/admin/admin_settings_screen.dart';
 import 'shared/summary_card.dart';
 import 'shared/line_networth_chart.dart';
 import 'shared/pie_asset_chart.dart';
@@ -37,54 +87,78 @@ import 'features/dashboard/widgets/nca_widget.dart';
 import 'features/dashboard/widgets/ebu_widget.dart';
 import 'features/dashboard/widgets/notification_bell.dart';
 import 'data/notifications.dart';
+import 'services/navigation_service.dart';
 
 // Dashboard Page - Main landing page
-class DashboardPage extends ConsumerWidget {
+class DashboardPage extends ConsumerStatefulWidget {
   const DashboardPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DashboardPage> createState() => _DashboardPageState();
+}
+
+class _DashboardPageState extends ConsumerState<DashboardPage> {
+  bool _diaryModalClickedToday = false;
+  String? _lastDiaryClickDate;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkDiaryModalStatus();
+  }
+
+  void _checkDiaryModalStatus() async {
+    final prefs = await SharedPreferences.getInstance();
+    final today = DateTime.now().toIso8601String().split('T')[0]; // YYYY-MM-DD format
+    final lastClickDate = prefs.getString('lastDiaryClickDate');
+    
+    if (lastClickDate != today) {
+      setState(() {
+        _diaryModalClickedToday = false;
+        _lastDiaryClickDate = lastClickDate;
+      });
+    } else {
+      setState(() {
+        _diaryModalClickedToday = true;
+        _lastDiaryClickDate = lastClickDate;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final clientsAsync = ref.watch(clientsProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Advisor-360 Dashboard'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.people),
-            onPressed: () => context.go('/clients'),
-          ),
-          IconButton(
-            icon: const Icon(Icons.person),
-            tooltip: 'My Profile',
-            onPressed: () => context.go('/broker/profile'),
-          ),
-          IconButton(
-            icon: const Icon(Icons.cloud_upload_outlined),
-            tooltip: 'Seed to Supabase',
-            onPressed: () => context.go('/tools/seed'),
-          ),
-          NotificationBell(onTap: () => context.go('/notifications')),
-        ],
-      ),
-      body: clientsAsync.when(
-        data: (clients) => _buildDashboardLayout(context, clients),
-        loading: () => const _DashboardShimmer(),
-        error: (error, stack) => Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.error, size: 64, color: Colors.red),
-              const SizedBox(height: 16),
-              Text('Error loading dashboard: $error'),
-              const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: () => ref.refresh(clientsProvider),
-                child: const Text('Retry'),
+      body: Stack(
+        children: [
+          clientsAsync.when(
+            data: (clients) => _buildDashboardLayout(context, clients),
+            loading: () => const _DashboardShimmer(),
+            error: (error, stack) => Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.error, size: 64, color: Colors.red),
+                  const SizedBox(height: 16),
+                  Text('Error loading dashboard: $error'),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: () => ref.refresh(clientsProvider),
+                    child: const Text('Retry'),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
+          // Diary Prompt Modal - Only show if not clicked today
+          if (!_diaryModalClickedToday)
+            Positioned(
+              top: 20,
+              right: 20,
+              child: _buildDiaryPromptModal(context),
+            ),
+        ],
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => context.go('/clients'),
@@ -99,16 +173,142 @@ class DashboardPage extends ConsumerWidget {
         child: Container(height: 90, decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: Colors.grey[200])),
       );
 
+  // ✅ AUM Metric Card helper (uses context)
+  Widget _buildAumMetricCard(BuildContext context, String title, String value, IconData icon, Color color) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: color.withOpacity(0.3)),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, color: color, size: 24),
+          const SizedBox(height: 8),
+          Text(
+            value,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                ),
+          ),
+          Text(
+            title,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: color,
+                ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildDashboardLayout(BuildContext context, List<Client> clients) {
     // Compute aggregates on the fly
     final totalAum = _computeTotalAum(clients);
-    final yoyGrowth = _computeYoyGrowth(clients);
+    final totalSip = _computeTotalSip(clients);
+    final aumGrowth = _computeAumGrowth(clients);
+    final averageAum = _computeAverageAum(clients);
+    final clientsWithAum = _countClientsWithAum(clients);
+    final totalClients = clients.length;
     final tasksDue = _computeTasksDue(clients);
+    final yoyGrowth = _computeYoyGrowth(clients);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16.0),
       child: Column(
         children: [
+          // AUM Overview Section
+          SectionCard(
+            title: 'AUM Overview',
+            subtitle: 'Total Assets Under Management: ₹${(totalAum / 10000000).toStringAsFixed(1)}Cr',
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  // Main AUM KPI
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: Colors.green.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.green.withOpacity(0.3)),
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          '₹${(totalAum / 10000000).toStringAsFixed(1)}Cr',
+                          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: Colors.green,
+                              ),
+                        ),
+                        const Text('Total AUM', style: TextStyle(fontSize: 16)),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  // AUM Metrics Grid
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildAumMetricCard(
+                          context,
+                          'Monthly SIP',
+                          '₹${(totalSip / 100000).toStringAsFixed(1)}L',
+                          Icons.trending_up,
+                          Colors.blue,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _buildAumMetricCard(
+                          context,
+                          'Avg AUM/Client',
+                          '₹${(averageAum / 100000).toStringAsFixed(1)}L',
+                          Icons.person,
+                          Colors.purple,
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 12),
+
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildAumMetricCard(
+                          context,
+                          'Growth',
+                          '${aumGrowth >= 0 ? '+' : ''}${aumGrowth.toStringAsFixed(1)}%',
+                          Icons.show_chart,
+                          aumGrowth >= 0 ? Colors.green : Colors.red,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _buildAumMetricCard(
+                          context,
+                          'Active Clients',
+                          '$clientsWithAum/$totalClients',
+                          Icons.people,
+                          Colors.orange,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
           // KPI row with sparklines (responsive)
           LayoutBuilder(
             builder: (context, constraints) {
@@ -121,10 +321,10 @@ class DashboardPage extends ConsumerWidget {
                   points: [for (int i = 0; i < 12; i++) (totalAum / 12) * (0.8 + (i / 60))],
                 ),
                 SparklineKPI(
-                  title: 'YoY Growth',
-                  value: '${yoyGrowth.toStringAsFixed(1)}%',
-                  color: yoyGrowth >= 0 ? Colors.green : Colors.red,
-                  points: [for (int i = 0; i < 12; i++) 8 + (i - 6) * 0.3],
+                  title: 'Monthly SIP',
+                  value: '₹${(totalSip / 100000).toStringAsFixed(1)}L',
+                  color: Colors.blue,
+                  points: [for (int i = 0; i < 12; i++) (totalSip / 12) * (0.8 + (i / 60))],
                 ),
                 SparklineKPI(
                   title: 'Tasks Due',
@@ -165,14 +365,14 @@ class DashboardPage extends ConsumerWidget {
                 return isNarrow
                     ? Column(
                         children: [
-                          _buildHighlightTile(Icons.cake, 'Birthdays', '3 clients', Colors.pink),
+                          _buildHighlightTile(Icons.cake, 'Birthdays', Pluralization.pluralizeClient(3, 'client'), Colors.pink),
                           const SizedBox(height: 8),
                           _buildHighlightTile(Icons.repeat, 'SIP Renewals', '5 due soon', Colors.blue),
                         ],
                       )
                     : Row(
                         children: [
-                          Expanded(child: _buildHighlightTile(Icons.cake, 'Birthdays', '3 clients', Colors.pink)),
+                          Expanded(child: _buildHighlightTile(Icons.cake, 'Birthdays', Pluralization.pluralizeClient(3, 'client'), Colors.pink)),
                           const SizedBox(width: 12),
                           Expanded(child: _buildHighlightTile(Icons.repeat, 'SIP Renewals', '5 due soon', Colors.blue)),
                         ],
@@ -180,18 +380,26 @@ class DashboardPage extends ConsumerWidget {
               },
             ),
           ),
-          
+
           const SizedBox(height: 24),
-          
+
           // NCA/EBU top row
           LayoutBuilder(builder: (context, c) {
             final isNarrow = c.maxWidth < 720;
             final left = GestureDetector(
-              onTap: () => context.go('/nca'),
+              onTap: () {
+                print('Main Dashboard: Navigating to NCA with source=dashboard');
+                NavigationService.setNavigationSource('dashboard');
+                context.go('/nca');
+              },
               child: const NcaWidget(),
             );
             final right = GestureDetector(
-              onTap: () => context.go('/ebu'),
+              onTap: () {
+                print('Main Dashboard: Navigating to EBU with source=dashboard');
+                NavigationService.setNavigationSource('dashboard');
+                context.go('/ebu');
+              },
               child: const EbuWidget(),
             );
             return isNarrow
@@ -201,70 +409,8 @@ class DashboardPage extends ConsumerWidget {
 
           const SizedBox(height: 16),
 
-          // Charts/Insights - SectionCards
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final halfWidth = (constraints.maxWidth - 16) / 2;
-              final isTight = halfWidth < 340;
-              final iconSize = isTight ? 40.0 : 56.0;
-              final titleStyle = Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: Colors.green,
-                    fontSize: isTight ? 16 : null,
-                  );
-              final growth = SectionCard(
-                title: 'Portfolio Growth (Aggregate)',
-                subtitle: 'Track how your book is growing over time',
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Icon(Icons.show_chart, size: iconSize, color: Colors.blue[300]),
-                      const SizedBox(height: 12),
-                      Text(
-                        'Total Portfolio: ₹${(totalAum / 10000000).toStringAsFixed(1)}Cr',
-                        textAlign: TextAlign.center,
-                        style: titleStyle,
-                        softWrap: true,
-                      ),
-                      const SizedBox(height: 8),
-                      const Text('Chart implementation in progress', style: TextStyle(color: Colors.grey)),
-                    ],
-                  ),
-                ),
-              );
-              final allocation = SectionCard(
-                title: 'Asset Allocation',
-                subtitle: 'Snapshot of current model mix',
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Icon(Icons.pie_chart, size: iconSize, color: Colors.purple),
-                      const SizedBox(height: 12),
-                      const Text('Equity: 45%', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                      const SizedBox(height: 4),
-                      const Text('Debt: 25% • Gold: 15%', style: TextStyle(fontSize: 13)),
-                      const SizedBox(height: 4),
-                      const Text('Others: 15%', style: TextStyle(fontSize: 13)),
-                    ],
-                  ),
-                ),
-              );
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: growth),
-                  const SizedBox(width: 16),
-                  Expanded(child: allocation),
-                ],
-              );
-            },
-          ),
+
+
 
           const SizedBox(height: 24),
 
@@ -371,8 +517,19 @@ class DashboardPage extends ConsumerWidget {
   double _computeTotalAum(List<Client> clients) {
     double total = 0.0;
     for (final client in clients) {
-      if (client.netWorthHistory.isNotEmpty) {
-        total += client.netWorthHistory.last.value;
+      if (client.aum != null && client.aum! > 0) {
+        total += client.aum!;
+      }
+    }
+    return total;
+  }
+
+  // Compute total SIP amount across all clients
+  double _computeTotalSip(List<Client> clients) {
+    double total = 0.0;
+    for (final client in clients) {
+      if (client.sipAmount != null && client.sipAmount! > 0) {
+        total += client.sipAmount!;
       }
     }
     return total;
@@ -381,10 +538,10 @@ class DashboardPage extends ConsumerWidget {
   // Compute Year-over-Year growth percentage
   double _computeYoyGrowth(List<Client> clients) {
     if (clients.isEmpty) return 0.0;
-    
+
     double currentTotal = 0.0;
     double previousTotal = 0.0;
-    
+
     for (final client in clients) {
       if (client.netWorthHistory.length >= 2) {
         currentTotal += client.netWorthHistory.last.value;
@@ -392,9 +549,50 @@ class DashboardPage extends ConsumerWidget {
         previousTotal += client.netWorthHistory.first.value;
       }
     }
-    
+
     if (previousTotal == 0) return 0.0;
     return ((currentTotal - previousTotal) / previousTotal) * 100;
+  }
+
+  // Compute AUM growth percentage (using netWorthHistory as fallback)
+  double _computeAumGrowth(List<Client> clients) {
+    if (clients.isEmpty) return 0.0;
+
+    double currentAum = 0.0;
+    double previousAum = 0.0;
+
+    for (final client in clients) {
+      // Use AUM field if available, otherwise fallback to netWorthHistory
+      if (client.aum != null && client.aum! > 0) {
+        currentAum += client.aum!;
+      } else if (client.netWorthHistory.isNotEmpty) {
+        currentAum += client.netWorthHistory.last.value;
+      }
+
+      // For previous AUM, use netWorthHistory if available
+      if (client.netWorthHistory.length >= 2) {
+        previousAum += client.netWorthHistory.first.value;
+      }
+    }
+
+    if (previousAum == 0) return 0.0;
+    return ((currentAum - previousAum) / previousAum) * 100;
+  }
+
+  // Compute average AUM per client
+  double _computeAverageAum(List<Client> clients) {
+    if (clients.isEmpty) return 0.0;
+
+    final clientsWithAum = clients.where((c) => c.aum != null && c.aum! > 0).toList();
+    if (clientsWithAum.isEmpty) return 0.0;
+
+    final totalAum = _computeTotalAum(clients);
+    return totalAum / clientsWithAum.length;
+  }
+
+  // Count clients with AUM data
+  int _countClientsWithAum(List<Client> clients) {
+    return clients.where((c) => c.aum != null && c.aum! > 0).length;
   }
 
   // Compute tasks due (pending + overdue)
@@ -435,11 +633,13 @@ class DashboardPage extends ConsumerWidget {
   Widget _buildPerformancePanels(BuildContext context, List<Client> clients) {
     if (clients.isEmpty) return const SizedBox.shrink();
 
-    final items = clients.map((c) => _ClientPerf(
-      client: c,
-      roi: _computeClientRoi(c),
-      goalsProgress: _computeGoalsProgress(c),
-    )).toList();
+    final items = clients
+        .map((c) => _ClientPerf(
+              client: c,
+              roi: _computeClientRoi(c),
+              goalsProgress: _computeGoalsProgress(c),
+            ))
+        .toList();
     items.sort((a, b) => b.roi.compareTo(a.roi));
     final top = items.take(3).toList();
     final bottom = items.reversed.take(3).toList();
@@ -448,35 +648,35 @@ class DashboardPage extends ConsumerWidget {
       builder: (context, constraints) {
         final isNarrow = constraints.maxWidth < 900;
         final topCard = Card(
-            elevation: 2,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Top Performers', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 12),
-                  ...top.map((e) => _ClientPerfTile(client: e.client, roi: e.roi, goalsProgress: e.goalsProgress, isTop: true)),
-                ],
-              ),
+          elevation: 2,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Top Performers', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                const SizedBox(height: 12),
+                ...top.map((e) => _ClientPerfTile(client: e.client, roi: e.roi, goalsProgress: e.goalsProgress, isTop: true)),
+              ],
             ),
-          );
+          ),
+        );
         final needsCard = Card(
-            elevation: 2,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Needs Attention', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 12),
-                  ...bottom.map((e) => _ClientPerfTile(client: e.client, roi: e.roi, goalsProgress: e.goalsProgress, isTop: false)),
-                ],
-              ),
+          elevation: 2,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Needs Attention', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                const SizedBox(height: 12),
+                ...bottom.map((e) => _ClientPerfTile(client: e.client, roi: e.roi, goalsProgress: e.goalsProgress, isTop: false)),
+              ],
             ),
-          );
+          ),
+        );
         if (isNarrow) {
           return Column(children: [topCard, const SizedBox(height: 16), needsCard]);
         }
@@ -512,11 +712,99 @@ class DashboardPage extends ConsumerWidget {
     return (totalCurrent / totalTarget) * 100.0;
   }
 
-
-
-
-
-
+  // Diary Prompt Modal
+  Widget _buildDiaryPromptModal(BuildContext context) {
+    return Container(
+      width: 300,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+        ],
+        border: Border.all(
+          color: const Color(0xFFD4AF37), // Gold border
+          width: 2,
+        ),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () async {
+            final today = DateTime.now().toIso8601String().split('T')[0];
+            final prefs = await SharedPreferences.getInstance();
+            await prefs.setString('lastDiaryClickDate', today);
+            
+            setState(() {
+              _diaryModalClickedToday = true;
+              _lastDiaryClickDate = today;
+            });
+            context.go('/broker-diary');
+          },
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFD4AF37),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.book,
+                    color: Colors.white,
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Check Your Diary Today! 📅',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF1E3A8A),
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Tap to review your priority tasks, schedule, and notes',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF64748B),
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFD4AF37).withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Text(
+                    'Click to Open Diary',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFFD4AF37),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _ClientPerf {
@@ -600,7 +888,7 @@ class _ClientPerfTile extends StatelessWidget {
           onPressed: () async {
             final msg = _buildMessage();
             final uri = Uri.parse('mailto:${client.email ?? ''}?subject=Quick%20Portfolio%20Update&body=' + Uri.encodeComponent(msg));
-            await launchUrl(uri, mode: LaunchMode.externalApplication);
+            await launchUrl(uri, mode: LaunchMode.platformDefault);
           },
           icon: const Icon(Icons.email_outlined),
           label: const Text('Email'),
@@ -636,7 +924,7 @@ class _ClientPerfTile extends StatelessWidget {
           onPressed: () async {
             final msg = _buildMessage();
             final uri = Uri.parse('mailto:${client.email ?? ''}?subject=Quick%20Portfolio%20Update&body=' + Uri.encodeComponent(msg));
-            await launchUrl(uri, mode: LaunchMode.externalApplication);
+            await launchUrl(uri, mode: LaunchMode.platformDefault);
           },
           icon: const Icon(Icons.email_outlined),
         ),
@@ -674,7 +962,6 @@ class _ClientPerfTile extends StatelessWidget {
           : Row(children: [avatar, const SizedBox(width: 12), info, actionsWide]),
     );
   }
-
 }
 
 class _DashboardShimmer extends StatelessWidget {
@@ -687,6 +974,7 @@ class _DashboardShimmer extends StatelessWidget {
       child: Column(
         children: [
           Row(children: const [
+            // ✅ make inner widgets const to satisfy const list
             Expanded(child: _ShimmerBox(height: 90)),
             SizedBox(width: 16),
             Expanded(child: _ShimmerBox(height: 90)),
@@ -728,7 +1016,7 @@ class ClientsPage extends HookConsumerWidget {
     final clientsAsync = ref.watch(clientsProvider);
     final searchController = useTextEditingController();
     final searchQuery = useState('');
-    
+
     // Debounced search with 300ms delay
     useEffect(() {
       void onSearchChanged() {
@@ -738,7 +1026,7 @@ class ClientsPage extends HookConsumerWidget {
           }
         });
       }
-      
+
       searchController.addListener(onSearchChanged);
       return () => searchController.removeListener(onSearchChanged);
     }, [searchController]);
@@ -772,13 +1060,13 @@ class ClientsPage extends HookConsumerWidget {
               ),
             ),
           ),
-          
+
           // ListView.builder for clients
           Expanded(
             child: clientsAsync.when(
               data: (clients) {
                 final filteredClients = _filterClients(clients, searchQuery.value);
-                
+
                 if (filteredClients.isEmpty) {
                   return Center(
                     child: Column(
@@ -787,16 +1075,14 @@ class ClientsPage extends HookConsumerWidget {
                         Icon(Icons.search_off, size: 64, color: Colors.grey[400]),
                         const SizedBox(height: 16),
                         Text(
-                          searchQuery.value.isNotEmpty 
-                              ? 'No clients found matching "${searchQuery.value}"'
-                              : 'No clients found',
+                          searchQuery.value.isNotEmpty ? 'No clients found matching "${searchQuery.value}"' : 'No clients found',
                           style: Theme.of(context).textTheme.bodyLarge,
                         ),
                       ],
                     ),
                   );
                 }
-                
+
                 return ListView.builder(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   itemCount: filteredClients.length,
@@ -831,23 +1117,21 @@ class ClientsPage extends HookConsumerWidget {
 
   List<Client> _filterClients(List<Client> clients, String searchQuery) {
     if (searchQuery.isEmpty) return clients;
-    
+
     return clients.where((client) {
-      return client.name.toLowerCase().contains(searchQuery.toLowerCase());
+      return client.name.toLowerCase().startsWith(searchQuery.toLowerCase());
     }).toList();
   }
 
   Widget _buildClientCard(BuildContext context, Client client) {
     // Get current AUM (latest net worth value)
-    final currentAum = client.netWorthHistory.isNotEmpty 
-        ? client.netWorthHistory.last.value 
-        : 0.0;
-    
+    final currentAum = client.netWorthHistory.isNotEmpty ? client.netWorthHistory.last.value : 0.0;
+
     // Get last event date
-    final lastEventDate = client.events.isNotEmpty 
+    final lastEventDate = client.events.isNotEmpty
         ? client.events.map((e) => DateTime.parse(e.date)).reduce((a, b) => a.isAfter(b) ? a : b)
         : null;
-    
+
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       elevation: 2,
@@ -860,7 +1144,7 @@ class ClientsPage extends HookConsumerWidget {
           child: Text(
             client.name.split(' ').map((e) => e[0]).take(2).join(),
             style: const TextStyle(
-              color: Colors.white, 
+              color: Colors.white,
               fontWeight: FontWeight.bold,
               fontSize: 18,
             ),
@@ -885,9 +1169,7 @@ class ClientsPage extends HookConsumerWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              lastEventDate != null 
-                  ? 'Last Event: ${_formatDate(lastEventDate)}'
-                  : 'No recent events',
+              lastEventDate != null ? 'Last Event: ${_formatDate(lastEventDate)}' : 'No recent events',
               style: TextStyle(
                 fontSize: 12,
                 color: Colors.grey[600],
@@ -904,13 +1186,13 @@ class ClientsPage extends HookConsumerWidget {
   String _formatDate(DateTime date) {
     final now = DateTime.now();
     final difference = now.difference(date).inDays;
-    
+
     if (difference == 0) return 'Today';
     if (difference == 1) return 'Yesterday';
     if (difference < 7) return '$difference days ago';
     if (difference < 30) return '${(difference / 7).floor()} weeks ago';
     if (difference < 365) return '${(difference / 30).floor()} months ago';
-    
+
     return '${date.day}/${date.month}/${date.year}';
   }
 }
@@ -918,7 +1200,7 @@ class ClientsPage extends HookConsumerWidget {
 // Client Detail Page
 class ClientDetailPage extends ConsumerWidget {
   final String clientId;
-  
+
   const ClientDetailPage({super.key, required this.clientId});
 
   @override
@@ -958,15 +1240,11 @@ class ClientDetailPage extends ConsumerWidget {
   }
 
   Widget _buildClientDetail(BuildContext context, Client client) {
-    final latestNetWorth = client.netWorthHistory.isNotEmpty 
-        ? client.netWorthHistory.last.value 
-        : 0.0;
+    final latestNetWorth = client.netWorthHistory.isNotEmpty ? client.netWorthHistory.last.value : 0.0;
     final allTasks = client.tasks;
     final pendingTasks = allTasks.where((t) => t.status == TaskStatus.pending).toList();
-    final overdueTasks = allTasks.where((t) => 
-      t.status == TaskStatus.pending && _isTaskOverdue(t.dueDate)
-    ).toList();
-    
+    final overdueTasks = allTasks.where((t) => t.status == TaskStatus.pending && _isTaskOverdue(t.dueDate)).toList();
+
     // Generate portfolio allocation data for pie chart
     final portfolioData = _generatePortfolioAllocation(latestNetWorth);
 
@@ -994,7 +1272,7 @@ class ClientDetailPage extends ConsumerWidget {
                           child: Text(
                             client.name.split(' ').map((e) => e[0]).take(2).join(),
                             style: const TextStyle(
-                              color: Colors.white, 
+                              color: Colors.white,
                               fontWeight: FontWeight.bold,
                               fontSize: 24,
                             ),
@@ -1008,22 +1286,22 @@ class ClientDetailPage extends ConsumerWidget {
                               Text(
                                 client.name,
                                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
+                                      fontWeight: FontWeight.bold,
+                                    ),
                               ),
                               const SizedBox(height: 8),
                               _buildInfoRow(Icons.cake, 'Age: ${client.age}'),
                               const SizedBox(height: 4),
-                              _buildInfoRow(Icons.trending_up, 'Risk: ${client.riskProfile}'),
+                              _buildInfoRow(Icons.timeline, 'Risk: ${client.riskProfile}'),
                               const SizedBox(height: 4),
                               _buildInfoRow(Icons.task_alt, '${pendingTasks.length} pending tasks'),
                               const SizedBox(height: 12),
                               Text(
                                 '₹${(latestNetWorth / 100000).toStringAsFixed(1)}L',
                                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.green.shade700,
-                                ),
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.green.shade700,
+                                    ),
                               ),
                               const Text('Current Net Worth', style: TextStyle(color: Colors.grey)),
                             ],
@@ -1035,7 +1313,7 @@ class ClientDetailPage extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 16),
-              
+
               // Key Metrics
               Expanded(
                 child: Column(
@@ -1058,9 +1336,9 @@ class ClientDetailPage extends ConsumerWidget {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 24),
-          
+
           // Charts Row
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1075,20 +1353,20 @@ class ClientDetailPage extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 16),
-              
+
               // Portfolio Allocation
               Expanded(
                 child: PieAssetChart(
                   data: portfolioData,
-                  title: 'Asset Allocation',
+
                   size: 300,
                 ),
               ),
             ],
           ),
-          
+
           const SizedBox(height: 24),
-          
+
           // Bottom Row: Tasks and Timeline
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1103,7 +1381,7 @@ class ClientDetailPage extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 16),
-              
+
               // Life Events Timeline
               Expanded(
                 child: TimelineWidget(
@@ -1113,9 +1391,9 @@ class ClientDetailPage extends ConsumerWidget {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 24),
-          
+
           // Urgent Items Alert (if any)
           if (overdueTasks.isNotEmpty)
             Card(
@@ -1143,27 +1421,27 @@ class ClientDetailPage extends ConsumerWidget {
                     ),
                     const SizedBox(height: 12),
                     ...overdueTasks.take(3).map((task) => Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Row(
-                        children: [
-                          Icon(Icons.task_alt, size: 16, color: Colors.red.shade600),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              task.title,
-                              style: TextStyle(color: Colors.red.shade700),
-                            ),
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Row(
+                            children: [
+                              Icon(Icons.task_alt, size: 16, color: Colors.red.shade600),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  task.title,
+                                  style: TextStyle(color: Colors.red.shade700),
+                                ),
+                              ),
+                              Text(
+                                'Due: ${task.dueDate}',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.red.shade600,
+                                ),
+                              ),
+                            ],
                           ),
-                          Text(
-                            'Due: ${task.dueDate}',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.red.shade600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    )),
+                        )),
                   ],
                 ),
               ),
@@ -1196,19 +1474,35 @@ class ClientDetailPage extends ConsumerWidget {
 
   IconData _getRiskIcon(String riskProfile) {
     switch (riskProfile.toLowerCase()) {
-      case 'conservative': return Icons.shield;
-      case 'moderate': return Icons.balance;
-      case 'aggressive': return Icons.trending_up;
-      default: return Icons.help;
+      case 'conservative':
+        return Icons.shield_outlined;
+      case 'moderately conservative':
+        return Icons.shield_outlined;
+      case 'moderate':
+        return Icons.timeline; // safer icon than balance
+      case 'moderately aggressive':
+        return Icons.trending_up;
+      case 'aggressive':
+        return Icons.trending_up;
+      default:
+        return Icons.help_outline;
     }
   }
 
   Color _getRiskColor(String riskProfile) {
     switch (riskProfile.toLowerCase()) {
-      case 'conservative': return Colors.green;
-      case 'moderate': return Colors.orange;
-      case 'aggressive': return Colors.red;
-      default: return Colors.grey;
+      case 'conservative':
+        return Colors.green;
+      case 'moderately conservative':
+        return const Color(0xFF8BC34A); // Light green
+      case 'moderate':
+        return Colors.orange;
+      case 'moderately aggressive':
+        return const Color(0xFFFF9800); // Orange
+      case 'aggressive':
+        return Colors.red;
+      default:
+        return Colors.grey;
     }
   }
 
@@ -1230,83 +1524,361 @@ class ClientDetailPage extends ConsumerWidget {
       return false; // Invalid date format
     }
   }
-
-
 }
 
 // Router provider to handle authentication state
 final routerProvider = Provider<GoRouter>((ref) {
+  final authState = ref.watch(authStateProvider);
+  
   return GoRouter(
     initialLocation: '/',
+    redirect: (context, state) async {
+      final isAuthenticated = authState.when(
+        data: (authState) => authState.session?.user != null,
+        loading: () => false,
+        error: (_, __) => false,
+      );
+      
+      final isAuthRoute = state.uri.path.startsWith('/login') || state.uri.path.startsWith('/mfd-admin-login');
+      final isAdminRoute = state.uri.path.startsWith('/mfd-admin');
+      final isMfdRoute = state.uri.path.startsWith('/dashboard') || state.uri.path.startsWith('/clients') || state.uri.path.startsWith('/touchpoints') || state.uri.path.startsWith('/resources') || state.uri.path.startsWith('/calculators') || state.uri.path.startsWith('/mfd-goals');
+      final isProfileSetupRoute = state.uri.path == '/mfd-profile-setup';
+      final isWelcomeRoute = state.uri.path == '/welcome';
+      
+      print('🚦 ROUTER DEBUG: Current path: ${state.uri.path}');
+      print('🚦 ROUTER DEBUG: isAuthenticated: $isAuthenticated');
+      print('🚦 ROUTER DEBUG: isWelcomeRoute: $isWelcomeRoute');
+      print('🚦 ROUTER DEBUG: isAuthRoute: $isAuthRoute');
+      
+      // If bypass auth is enabled, allow access to all routes
+      if (AppConfig.bypassAuth) {
+        return null;
+      }
+      
+      // Check for admin logout flag FIRST - this should take priority
+      if (!isAuthenticated) {
+        try {
+          final prefs = await SharedPreferences.getInstance();
+          final isAdminLogout = prefs.getBool('is_admin_logout') ?? false;
+          
+          print('Router: Checking admin logout flag: $isAdminLogout');
+          
+          if (isAdminLogout) {
+            print('Router: Admin logout detected, redirecting to admin login');
+            // Clear the flag
+            await prefs.remove('is_admin_logout');
+            return '/mfd-admin-login';
+          }
+        } catch (e) {
+          print('Router: Error checking admin logout flag: $e');
+        }
+      }
+      
+      // If not authenticated and trying to access protected route, redirect to appropriate login
+      // But don't redirect if we're already on splash screen (/) to avoid loops
+      if (!isAuthenticated && !isAuthRoute && !isWelcomeRoute && state.uri.path != '/') {
+        if (isAdminRoute) {
+          return '/mfd-admin-login';
+        }
+        return '/login';
+      }
+      
+      // If authenticated and trying to access splash screen, redirect to welcome
+      if (isAuthenticated && state.uri.path == '/') {
+        print('Router: Authenticated user accessing splash, redirecting to welcome');
+        return '/welcome';
+      }
+      
+      // If authenticated and on auth route, check user type and redirect appropriately
+      if (isAuthenticated && isAuthRoute) {
+        // Check if user is on admin auth route
+        if (state.uri.path.startsWith('/mfd-admin-login')) {
+          // Check if user is actually an admin
+          try {
+            final adminState = await ref.read(adminAuthStateProvider.future);
+            if (adminState != null) {
+              print('Router: User is admin, redirecting to admin dashboard');
+              return '/mfd-admin-dashboard';
+            } else {
+              // Try direct database check as fallback
+              try {
+                final supabase = Supabase.instance.client;
+                final user = supabase.auth.currentUser;
+                if (user != null) {
+                  final directAdminCheck = await supabase
+                      .from('mfd_admin_users')
+                      .select('id, admin_name, admin_role, is_active')
+                      .eq('user_id', user.id)
+                      .eq('is_active', true)
+                      .maybeSingle();
+                  
+                  if (directAdminCheck != null) {
+                    print('Router: Direct admin check successful, redirecting to admin dashboard');
+                    return '/mfd-admin-dashboard';
+                  }
+                }
+              } catch (e) {
+                print('Router: Error in direct admin check: $e');
+              }
+              
+              print('Router: User is not admin, staying on admin login');
+              return null; // Stay on admin login page
+            }
+          } catch (e) {
+            print('Router: Error checking admin status: $e');
+            return null; // Stay on admin login page
+          }
+        }
+        
+        // For regular MFD auth routes, check if user is MFD
+        try {
+          print('🚦 ROUTER DEBUG: Checking MFD status for authenticated user');
+          final mfdState = await ref.read(mfdAuthStateProvider.future);
+          if (mfdState != null) {
+            print('🚦 ROUTER DEBUG: User is MFD, redirecting to welcome screen');
+            return '/welcome';
+          } else {
+            print('🚦 ROUTER DEBUG: User is not MFD, staying on MFD login');
+            return null; // Stay on MFD login page
+          }
+        } catch (e) {
+          print('🚦 ROUTER ERROR: Error checking MFD status: $e');
+          return null; // Stay on MFD login page
+        }
+      }
+      
+      // First, check if user is an admin (outside the route-specific checks)
+      bool isAdmin = false;
+      if (isAuthenticated) {
+        try {
+          // Try to get admin state
+          final adminState = await ref.read(adminAuthStateProvider.future);
+          isAdmin = adminState != null;
+          print('Router: User admin status: $isAdmin');
+          
+          // If admin state is null, try a more direct approach
+          if (!isAdmin) {
+            print('Router: Admin state null, trying direct database check...');
+            try {
+              final supabase = Supabase.instance.client;
+              final user = supabase.auth.currentUser;
+              if (user != null) {
+                final directAdminCheck = await supabase
+                    .from('mfd_admin_users')
+                    .select('id, admin_name, admin_role, is_active')
+                    .eq('user_id', user.id)
+                    .eq('is_active', true)
+                    .maybeSingle();
+                
+                isAdmin = directAdminCheck != null;
+                print('Router: Direct admin check result: $isAdmin');
+              }
+            } catch (e) {
+              print('Router: Error in direct admin check: $e');
+            }
+          }
+        } catch (e) {
+          print('Router: Error checking admin status: $e');
+          isAdmin = false;
+        }
+      }
+      
+      // Route-specific auth checks
+      if (isAuthenticated) {
+        // Admin routes - check admin auth state
+        if (isAdminRoute) {
+          if (!isAdmin) {
+            print('Router: User not admin, redirecting to admin login');
+            return '/mfd-admin-login';
+          }
+        }
+        
+        // MFD routes - check MFD auth state (but NOT if user is admin)
+        if (isMfdRoute && !isAdmin) {
+          try {
+            final mfdState = await ref.read(mfdAuthStateProvider.future);
+            if (mfdState == null) {
+              print('Router: User not MFD, redirecting to MFD login');
+              return '/login';
+            }
+          } catch (e) {
+            print('Router: Error checking MFD status for MFD route: $e');
+            return '/login';
+          }
+        }
+        
+        // CRITICAL: If user is admin and trying to access MFD routes, redirect to admin dashboard
+        if (isAdmin && (isMfdRoute || state.uri.path == '/dashboard')) {
+          print('Router: Admin user trying to access MFD route, redirecting to admin dashboard');
+          return '/mfd-admin-dashboard';
+        }
+      }
+      
+      // Check if user needs to complete profile setup (only for MFD users, NOT admins)
+      if (isAuthenticated && !isProfileSetupRoute && !isAuthRoute && !isWelcomeRoute && isMfdRoute) {
+        // Only check MFD profile completeness for non-admin users
+        if (!isAdmin) {
+          try {
+            final supabaseService = ref.read(supabaseDataServiceProvider);
+            final isProfileComplete = await supabaseService.isMfdProfileComplete();
+            
+            // If profile is not complete, redirect to profile setup
+            if (!isProfileComplete) {
+              print('Router: Profile incomplete, redirecting to profile setup');
+              return '/mfd-profile-setup';
+            }
+          } catch (e) {
+            print('Router: Error checking profile completeness: $e');
+            // On error, allow access but log the issue
+          }
+        } else {
+          print('Router: User is admin, skipping MFD profile completeness check');
+        }
+      }
+      
+      return null;
+    },
     routes: [
       // Splash
       GoRoute(
         path: '/',
         name: 'splash',
-        builder: (context, state) => const SplashScreen(),
+        builder: (context, state) => const ShardulWrapper(child: SplashScreen()),
       ),
       // Mobile home (bottom navigation)
       GoRoute(
         path: '/home',
         name: 'home',
-        builder: (context, state) => const MobileHomePage(),
+        builder: (context, state) => const ShardulWrapper(child: MobileHomePage()),
       ),
       // Auth routes
       GoRoute(
         path: '/login',
         name: 'login',
-        builder: (context, state) => const ModernAuthScreen(),
+        builder: (context, state) => const SimpleAuthScreen(),
       ),
       GoRoute(
-        path: '/register',
-        name: 'register',
-        builder: (context, state) => const RegisterScreen(),
+        path: '/mfd-profile-setup',
+        name: 'mfd-profile-setup',
+        builder: (context, state) => const MfdProfileSetupScreen(),
       ),
       GoRoute(
-        path: '/forgot-password',
-        name: 'forgot-password',
-        builder: (context, state) => const ForgotPasswordScreen(),
+        path: '/mfd-profile',
+        name: 'mfd-profile',
+        builder: (context, state) => const MfdProfilePage(),
       ),
-      
+      GoRoute(
+        path: '/welcome',
+        name: 'welcome',
+        builder: (context, state) {
+          print('🎬 WELCOME ROUTE: Building welcome screen');
+          print('🎬 WELCOME ROUTE: State path: ${state.uri.path}');
+          return const WelcomeAnimationScreen();
+        },
+      ),
+
+      // Admin routes
+        GoRoute(
+          path: '/mfd-admin-login',
+          name: 'mfd-admin-login',
+          builder: (context, state) => const AdminAuthScreen(),
+        ),
+        GoRoute(
+          path: '/mfd-admin-dashboard',
+          name: 'mfd-admin-dashboard',
+          builder: (context, state) => UniversalOriginalWrapper.full(child: AdminDashboard()),
+        ),
+        GoRoute(
+          path: '/mfd-admin-settings',
+          name: 'mfd-admin-settings',
+          builder: (context, state) => UniversalOriginalWrapper.full(child: AdminSettingsScreen()),
+        ),
+
       // App routes
       GoRoute(
         path: '/dashboard',
         name: 'dashboard',
-        builder: (context, state) => const DashboardPage(),
+        builder: (context, state) {
+          return const DashboardScreen();
+        },
       ),
       GoRoute(
-        path: '/tools/seed',
+        path: '/goal-identification',
+        name: 'goal-identification',
+        builder: (context, state) => const ShardulWrapper(child: GoalIdentificationScreen()),
+      ),
+      GoRoute(
+        path: '/settings',
+        name: 'settings',
+        builder: (context, state) => const ShardulWrapper(child: SettingsScreen()),
+      ),
+      GoRoute(
+        path: '/goal-identification/seed',
         name: 'seed-data',
-        builder: (context, state) => const SeedDataScreen(),
+        builder: (context, state) => UniversalOriginalWrapper.full(child: SeedDataScreen()),
+      ),
+      GoRoute(
+        path: '/achievements',
+        name: 'achievements',
+        builder: (context, state) => UniversalOriginalWrapper.full(child: AchievementsPage()),
+        routes: [
+          GoRoute(
+            path: 'missions',
+            name: 'achievements-missions',
+            builder: (context, state) => UniversalOriginalWrapper.full(child: AchievementsPage()),
+          ),
+          GoRoute(
+            path: 'badges',
+            name: 'achievements-badges',
+            builder: (context, state) => UniversalOriginalWrapper.full(child: AchievementsPage()),
+          ),
+          GoRoute(
+            path: 'history',
+            name: 'achievements-history',
+            builder: (context, state) => UniversalOriginalWrapper.full(child: AchievementsPage()),
+          ),
+        ],
       ),
       GoRoute(
         path: '/broker/profile',
         name: 'broker-profile',
-        builder: (context, state) => const BrokerProfileScreen(),
+        builder: (context, state) => UniversalOriginalWrapper.full(child: BrokerProfileScreen()),
       ),
       // Notifications list (in-memory)
       GoRoute(
         path: '/notifications',
         name: 'notifications',
-        builder: (context, state) => const NotificationsPage(),
+        builder: (context, state) => const ShardulWrapper(child: NotificationsPage()),
       ),
       GoRoute(
         path: '/clients',
         name: 'clients',
-        builder: (context, state) => const ClientsScreen(),
+        builder: (context, state) => const ShardulWrapper(child: ClientsScreen()),
       ),
+        GoRoute(
+          path: '/clients/duplicates',
+          name: 'duplicate-management',
+          builder: (context, state) => UniversalOriginalWrapper.full(child: DuplicateManagementScreen()),
+        ),
+        GoRoute(
+          path: '/clients/comprehensive-import',
+          name: 'comprehensive-import',
+          builder: (context, state) => UniversalOriginalWrapper.full(child: ComprehensiveImportScreen()),
+        ),
+        GoRoute(
+          path: '/goal-reminders',
+          name: 'goal-reminders',
+          builder: (context, state) => UniversalOriginalWrapper.full(child: GoalRemindersScreen()),
+        ),
       GoRoute(
         path: '/clients/import',
         name: 'import-clients',
-        builder: (context, state) => const ImportClientsScreen(),
+        builder: (context, state) => UniversalOriginalWrapper.full(child: ImportClientsScreen()),
       ),
       GoRoute(
         path: '/clients/new',
         name: 'new-client',
-        builder: (context, state) => const ClientProfileScreen(
-          clientId: '',
-          isNewClient: true,
-        ),
+        builder: (context, state) => UniversalOriginalWrapper.full(child: AddClientScreen()),
       ),
 
       GoRoute(
@@ -1325,43 +1897,297 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'client-detail',
         builder: (context, state) {
           final clientId = state.pathParameters['id']!;
-          return ClientDetailScreen(clientId: clientId);
+          final returnRoute = state.uri.queryParameters['returnRoute'];
+          return ShardulWrapper(
+            child: ClientDetailScreen(
+              clientId: clientId,
+              returnRoute: returnRoute,
+            ),
+          );
+        },
+        routes: [
+          GoRoute(
+            path: 'goals',
+            name: 'client-goals',
+            builder: (context, state) {
+              final clientId = state.pathParameters['id']!;
+              return ShardulWrapper(
+                child: GoalsScreen(clientId: clientId, embedded: false),
+              );
+            },
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/nca-ebu-selection',
+        name: 'nca-ebu-selection',
+        builder: (context, state) {
+          return const NcaEbuSelectionScreen();
         },
       ),
-    GoRoute(
-      path: '/nca-ebu-selection',
-      name: 'nca-ebu-selection',
-      builder: (context, state) {
-        return const NcaEbuSelectionScreen();
-      },
-    ),
-    GoRoute(
-      path: '/nca',
-      name: 'nca',
-      builder: (context, state) {
-        // Force refresh of data when navigating directly to NCA screen
-        return const NcaScreen();
-      },
-    ),
-    GoRoute(
-      path: '/ebu',
-      name: 'ebu',
-      builder: (context, state) {
-        // Force refresh of data when navigating directly to EBU screen
-        return const EbuScreen();
-      },
-    ),
-    GoRoute(
-      path: '/nca-ebu/:tab',
-      name: 'nca-ebu',
-      builder: (context, state) {
-        final tab = int.tryParse(state.pathParameters['tab'] ?? '0') ?? 0;
-        final entry = state.extra;
-        return NcaEbuScreen(initialTabIndex: tab);
-      },
-    ),
-  ],
-);
+      GoRoute(
+        path: '/nca',
+        name: 'nca',
+        builder: (context, state) {
+          // Force refresh of data when navigating directly to NCA screen
+          final source = state.uri.queryParameters['source'];
+          print('NCA Route: Source parameter = $source');
+          print('NCA Route: Full URI = ${state.uri}');
+          print('NCA Route: Query parameters = ${state.uri.queryParameters}');
+          return ShardulWrapper(child: NcaScreen(source: source));
+        },
+      ),
+      GoRoute(
+        path: '/ebu',
+        name: 'ebu',
+        builder: (context, state) {
+          // Force refresh of data when navigating directly to EBU screen
+          final source = state.uri.queryParameters['source'];
+          final returnRoute = state.uri.queryParameters['returnRoute'];
+          final dateParam = state.uri.queryParameters['date'];
+          
+          DateTime? initialDate;
+          if (dateParam != null) {
+            try {
+              initialDate = DateTime.parse(dateParam);
+            } catch (e) {
+              print('Error parsing date parameter: $e');
+            }
+          }
+          
+          print('EBU Route: Source parameter = $source');
+          print('EBU Route: Return route = $returnRoute');
+          print('EBU Route: Full URI = ${state.uri}');
+          print('EBU Route: Query parameters = ${state.uri.queryParameters}');
+          return ShardulWrapper(
+            child: EbuScreen(
+              source: source,
+              initialDate: initialDate,
+              returnRoute: returnRoute,
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/broker-diary',
+        name: 'broker-diary',
+        builder: (context, state) {
+          final brokerId = state.uri.queryParameters['brokerId'];
+          final dateParam = state.uri.queryParameters['date'];
+          final returnRoute = state.uri.queryParameters['returnRoute'];
+          
+          DateTime? initialDate;
+          if (dateParam != null) {
+            try {
+              initialDate = DateTime.parse(dateParam);
+            } catch (e) {
+              print('Error parsing date parameter: $e');
+            }
+          }
+          
+          return BrokerDiaryDashboard(
+            brokerId: brokerId,
+            initialDate: initialDate,
+            returnRoute: returnRoute,
+          );
+        },
+      ),
+      GoRoute(
+        path: '/new-touchpoint',
+        name: 'new-touchpoint',
+        builder: (context, state) {
+          final clientId = state.uri.queryParameters['clientId'];
+          return NewTouchpointScreen(clientId: clientId);
+        },
+      ),
+      GoRoute(
+        path: '/opportunities',
+        name: 'opportunities',
+        builder: (context, state) => UniversalOriginalWrapper.full(child: OpportunitiesDashboardScreen()),
+      ),
+      GoRoute(
+        path: '/calculators',
+        name: 'calculators',
+        builder: (context, state) => UniversalOriginalWrapper.full(child: FAQCalculatorsScreen()),
+      ),
+      GoRoute(
+        path: '/mfd-goals',
+        name: 'mfd-goals',
+        builder: (context, state) => UniversalOriginalWrapper.full(child: const MfdGoalsScreen()),
+      ),
+      GoRoute(
+        path: '/resources',
+        name: 'resources',
+        builder: (context, state) => UniversalOriginalWrapper.full(child: const ResourcesPage()),
+      ),
+      GoRoute(
+        path: '/fund-bank',
+        name: 'fund-bank',
+        builder: (context, state) => const ShardulWrapper(child: FundBankScreen()),
+        routes: [
+          GoRoute(
+            path: 'search',
+            name: 'fund-search',
+            builder: (context, state) {
+              final category = state.uri.queryParameters['category'];
+              return FundSearchScreen(initialCategory: category);
+            },
+          ),
+          GoRoute(
+            path: ':schemeCode',
+            name: 'fund-detail',
+            builder: (context, state) {
+              final schemeCode = state.pathParameters['schemeCode']!;
+              return FundDetailScreen(schemeCode: schemeCode);
+            },
+            routes: [
+              GoRoute(
+                path: 'sip-calculator',
+                name: 'fund-sip-calculator',
+                builder: (context, state) {
+                  final schemeCode = state.pathParameters['schemeCode']!;
+                  return SipCalculatorScreen(schemeCode: schemeCode);
+                },
+              ),
+            ],
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/calendar',
+        name: 'calendar',
+        builder: (context, state) => UniversalOriginalWrapper.full(child: const ActivityCalendarPage()),
+      ),
+      GoRoute(
+        path: '/goals/calculators/las',
+        name: 'las-calculator',
+        builder: (context, state) {
+          final clientId = state.uri.queryParameters['clientId'];
+          return UniversalOriginalWrapper.full(
+            child: LasPage(clientId: clientId),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/market-news',
+        name: 'market-news',
+        builder: (context, state) => const MarketNewsPage(),
+      ),
+      // Shardul AI Workdesk
+      GoRoute(
+        path: '/workdesk',
+        name: 'workdesk',
+        builder: (context, state) => const WorkdeskScreen(),
+      ),
+      // Shardul AI Assistant Screen
+      GoRoute(
+        path: '/shardul',
+        name: 'shardul-assistant',
+        builder: (context, state) => const ShardulAssistantScreen(),
+      ),
+      // Diary Notes Digitizer
+      GoRoute(
+        path: '/diary-digitizer',
+        name: 'diary-digitizer',
+        builder: (context, state) => const ShardulWrapper(child: DiaryDigitizerScreen()),
+      ),
+      // Client Segments / Prospecting
+      GoRoute(
+        path: '/client-segments',
+        name: 'client-segments',
+        builder: (context, state) => const ShardulWrapper(child: ClientSegmentsScreen()),
+      ),
+      // AMC Meeting Recorder
+      GoRoute(
+        path: '/amc-meetings',
+        name: 'amc-meetings',
+        builder: (context, state) => const ShardulWrapper(child: AmcMeetingsScreen()),
+      ),
+      GoRoute(
+        path: '/amc-meetings/new',
+        name: 'amc-meetings-new',
+        builder: (context, state) => const ShardulWrapper(child: CreateMeetingScreen()),
+      ),
+      GoRoute(
+        path: '/amc-meetings/:id',
+        name: 'amc-meetings-detail',
+        builder: (context, state) {
+          final id = state.pathParameters['id'] ?? '';
+          return ShardulWrapper(child: MeetingDetailScreen(meetingId: id));
+        },
+      ),
+      // MFD Community Forum
+      GoRoute(
+        path: '/community',
+        name: 'community',
+        builder: (context, state) => const CommunityHomeScreen(),
+      ),
+      // WhatsApp Onboarding
+      GoRoute(
+        path: '/wa-onboarding',
+        name: 'wa-onboarding',
+        builder: (context, state) => const WaOnboardingScreen(),
+      ),
+      // Documents - KYC, Cheques, SIP Renewals
+      GoRoute(
+        path: '/documents',
+        name: 'documents',
+        builder: (context, state) {
+          final tabParam = state.uri.queryParameters['tab'];
+          int initialTab = 0;
+          if (tabParam == 'cheques') initialTab = 1;
+          if (tabParam == 'sip-renewals') initialTab = 2;
+          return ShardulWrapper(child: DocumentsScreen(initialTab: initialTab));
+        },
+      ),
+      // Voice Journal - Quick voice diary
+      GoRoute(
+        path: '/voice-journal',
+        name: 'voice-journal',
+        builder: (context, state) => const ShardulWrapper(child: VoiceJournalScreen()),
+      ),
+      // Daily Updates - Everyday metrics and insights
+      GoRoute(
+        path: '/daily-updates',
+        name: 'daily-updates',
+        builder: (context, state) => const ShardulWrapper(child: DailyUpdatesScreen()),
+      ),
+      // Rewards & Perks - Gamification system
+      GoRoute(
+        path: '/rewards',
+        name: 'rewards',
+        builder: (context, state) => const ShardulWrapper(child: RewardsScreen()),
+      ),
+      // Smart WhatsApp - Drafts, SOPs, Proposals
+      GoRoute(
+        path: '/smart-whatsapp',
+        name: 'smart-whatsapp',
+        builder: (context, state) => const ShardulWrapper(child: SmartWhatsAppScreen()),
+      ),
+      // Growth Analysis - Segmented analysis & opportunity finder
+      GoRoute(
+        path: '/growth-analysis',
+        name: 'growth-analysis',
+        builder: (context, state) => const ShardulWrapper(child: GrowthAnalysisScreen()),
+      ),
+      // Folio Reconciliation
+      GoRoute(
+        path: '/folio-reconciliation',
+        name: 'folio-reconciliation',
+        builder: (context, state) => const ShardulWrapper(child: FolioReconciliationScreen()),
+      ),
+      // Client Stories - Animated engagement
+      GoRoute(
+        path: '/client-stories',
+        name: 'client-stories',
+        builder: (context, state) {
+          final clientId = state.uri.queryParameters['clientId'];
+          return ClientStoriesScreen(clientId: clientId);
+        },
+      ),
+
+    ],
+  );
 });
 
 class _NotificationsMockPage extends ConsumerWidget {
@@ -1583,7 +2409,7 @@ class _NotificationsMockPage extends ConsumerWidget {
               label: const Text('Draft'),
             ),
             OutlinedButton.icon(
-              onPressed: () => launchUrl(emailUri, mode: LaunchMode.externalApplication),
+              onPressed: () => launchUrl(emailUri, mode: LaunchMode.platformDefault),
               icon: const Icon(Icons.email_outlined, size: 16),
               label: const Text('Email'),
             ),
@@ -1618,28 +2444,34 @@ class _NotificationsMockPage extends ConsumerWidget {
           ],
         );
 
-        return narrow
-            ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Row(children: left), const SizedBox(height: 8), actionsNarrow])
-            : Row(children: [...left, actionsWide]);
+        return narrow ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Row(children: left), const SizedBox(height: 8), actionsNarrow]) : Row(children: [...left, actionsWide]);
       }),
     );
   }
 
   IconData _iconForType(_MessageType t) {
     switch (t) {
-      case _MessageType.birthday: return Icons.cake;
-      case _MessageType.reachout: return Icons.message_outlined;
-      case _MessageType.celebrate: return Icons.celebration;
-      case _MessageType.encourage: return Icons.lightbulb;
+      case _MessageType.birthday:
+        return Icons.cake;
+      case _MessageType.reachout:
+        return Icons.message_outlined;
+      case _MessageType.celebrate:
+        return Icons.celebration;
+      case _MessageType.encourage:
+        return Icons.lightbulb;
     }
   }
 
   Color _colorForType(_MessageType t) {
     switch (t) {
-      case _MessageType.birthday: return Colors.pink;
-      case _MessageType.reachout: return Colors.blue;
-      case _MessageType.celebrate: return Colors.green;
-      case _MessageType.encourage: return Colors.orange;
+      case _MessageType.birthday:
+        return Colors.pink;
+      case _MessageType.reachout:
+        return Colors.blue;
+      case _MessageType.celebrate:
+        return Colors.green;
+      case _MessageType.encourage:
+        return Colors.orange;
     }
   }
 
@@ -1662,3 +2494,4 @@ class _NotificationsMockPage extends ConsumerWidget {
 }
 
 enum _MessageType { birthday, reachout, celebrate, encourage }
+

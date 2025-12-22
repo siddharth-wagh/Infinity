@@ -1,11 +1,14 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../router.dart' show DashboardPage; // reuse existing dashboard widget
 import '../clients/clients_screen.dart';
-import '../tools/retirement_calculator.dart';
+import '../goal_identification/retirement_calculator.dart';
 import '../broker/broker_profile_screen.dart';
+import '../../shared/uppercase_text_formatter.dart';
+import '../../widgets/uppercase_text_field.dart';
 
 class MobileHomePage extends ConsumerStatefulWidget {
   const MobileHomePage({super.key});
@@ -16,6 +19,13 @@ class MobileHomePage extends ConsumerStatefulWidget {
 
 class _MobileHomePageState extends ConsumerState<MobileHomePage> {
   int _index = 0;
+  Timer? _searchDebounceTimer;
+
+  @override
+  void dispose() {
+    _searchDebounceTimer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -64,7 +74,7 @@ class _MobileHomePageState extends ConsumerState<MobileHomePage> {
         destinations: const [
           NavigationDestination(icon: Icon(Icons.dashboard_outlined), selectedIcon: Icon(Icons.dashboard), label: 'Dashboard'),
           NavigationDestination(icon: Icon(Icons.people_alt_outlined), selectedIcon: Icon(Icons.people_alt), label: 'Clients'),
-          NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Tools'),
+          NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Goal ID'),
           NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profile'),
         ],
       ),
@@ -84,9 +94,20 @@ class _MobileHomePageState extends ConsumerState<MobileHomePage> {
               runSpacing: 12,
               children: [
                 _qaTile(context, Icons.person_add, 'New Client', () => context.go('/clients/new')),
-                _qaTile(context, Icons.event, 'New Touchpoint', () => context.go('/clients')),
+                _qaTile(context, Icons.event, 'New Touchpoint', () => context.go('/new-touchpoint')),
                 _qaTile(context, Icons.task_alt, 'New Task', () => context.go('/clients')),
                 _qaTile(context, Icons.flag, 'New Goal', () => context.go('/clients')),
+                _qaTile(context, Icons.forum, 'MFD Community', () => context.go('/community')),
+                _qaTile(context, Icons.chat, 'WA Onboarding', () => context.go('/wa-onboarding')),
+                _qaTile(context, Icons.document_scanner, 'Diary Digitizer', () => context.go('/diary-digitizer')),
+                _qaTile(context, Icons.folder_special, 'Documents', () => context.go('/documents')),
+                _qaTile(context, Icons.mic, 'Voice Journal', () => context.go('/voice-journal')),
+                _qaTile(context, Icons.wb_sunny, 'Daily Updates', () => context.go('/daily-updates')),
+                _qaTile(context, Icons.card_giftcard, 'Rewards', () => context.go('/rewards')),
+                _qaTile(context, Icons.chat, 'Smart WhatsApp', () => context.go('/smart-whatsapp')),
+                _qaTile(context, Icons.insights, 'Growth Analysis', () => context.go('/growth-analysis')),
+                _qaTile(context, Icons.sync_alt, 'Folio Recon', () => context.go('/folio-reconciliation')),
+                _qaTile(context, Icons.auto_stories, 'Client Stories', () => context.go('/client-stories')),
               ],
             ),
           ),
@@ -126,13 +147,25 @@ class _MobileHomePageState extends ConsumerState<MobileHomePage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   TextField(
-                    controller: controller,
+controller: controller,
                     autofocus: true,
                     decoration: const InputDecoration(
-                      prefixIcon: Icon(Icons.search),
+                      prefixIcon: Icon(Icons.search,
+
+),
                       hintText: 'Name, Phone, PAN...',
                     ),
-                    onChanged: (_) => setState(() {}),
+                    onChanged: (value) {
+                      // Cancel previous timer
+                      _searchDebounceTimer?.cancel();
+                      
+                      // Set new timer for debounced search
+                      _searchDebounceTimer = Timer(const Duration(milliseconds: 200), () {
+                        if (mounted) {
+                          setState(() {});
+                        }
+                      });
+                    },
                   ),
                   const SizedBox(height: 12),
                   Expanded(
@@ -193,5 +226,7 @@ class _MobileHomePageState extends ConsumerState<MobileHomePage> {
     }
   }
 }
+
+
 
 

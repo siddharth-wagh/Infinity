@@ -25,6 +25,10 @@ class FirestoreService {
   }
 
   // Goal CRUD operations
+  Future<List<Goal>> getGoals() async {
+    throw UnimplementedError('Disabled in UI-only mode');
+  }
+
   Future<List<Goal>> getClientGoals(String clientId) async {
     throw UnimplementedError('Disabled in UI-only mode');
   }
@@ -42,6 +46,10 @@ class FirestoreService {
   }
 
   // Touchpoint CRUD operations
+  Future<List<Touchpoint>> getTouchpoints() async {
+    throw UnimplementedError('Disabled in UI-only mode');
+  }
+
   Future<List<Touchpoint>> getClientTouchpoints(String clientId) async {
     throw UnimplementedError('Disabled in UI-only mode');
   }
@@ -59,6 +67,10 @@ class FirestoreService {
   }
 
   // Insurance CRUD operations
+  Future<List<Insurance>> getInsurance() async {
+    throw UnimplementedError('Disabled in UI-only mode');
+  }
+
   Future<List<Insurance>> getClientInsurances(String clientId) async {
     throw UnimplementedError('Disabled in UI-only mode');
   }
@@ -76,6 +88,10 @@ class FirestoreService {
   }
 
   // Used Tool CRUD operations
+  Future<List<UsedTool>> getUsedTools() async {
+    throw UnimplementedError('Disabled in UI-only mode');
+  }
+
   Future<List<UsedTool>> getClientUsedTools(String clientId) async {
     throw UnimplementedError('Disabled in UI-only mode');
   }

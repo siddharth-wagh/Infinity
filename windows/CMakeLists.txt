@@ -45,6 +45,15 @@ function(APPLY_STANDARD_SETTINGS TARGET)
   target_compile_definitions(${TARGET} PRIVATE "$<$<CONFIG:Debug>:_DEBUG>")
 endfunction()
 
+# Ensure NuGet packages directory exists for Windows plugins
+set(NUGET_PACKAGES_DIR "${CMAKE_BINARY_DIR}/packages")
+file(MAKE_DIRECTORY "${NUGET_PACKAGES_DIR}")
+
+# Help CMake find NuGet.exe - check project root first, then PATH
+if(EXISTS "${CMAKE_SOURCE_DIR}/nuget.exe")
+    set(CMAKE_PROGRAM_PATH "${CMAKE_SOURCE_DIR};${CMAKE_PROGRAM_PATH}")
+endif()
+
 # Flutter library and tool build rules.
 set(FLUTTER_MANAGED_DIR "${CMAKE_CURRENT_SOURCE_DIR}/flutter")
 add_subdirectory(${FLUTTER_MANAGED_DIR})

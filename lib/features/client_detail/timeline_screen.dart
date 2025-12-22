@@ -15,6 +15,13 @@ class TimelineScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Refresh data when screen is built to ensure latest goals appear
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.invalidate(clientGoalsProvider(clientId));
+      ref.invalidate(clientTouchpointsProvider(clientId));
+      ref.invalidate(selectedClientProvider(clientId));
+    });
+
     final goalsAsync = ref.watch(clientGoalsProvider(clientId));
     final touchpointsAsync = ref.watch(clientTouchpointsProvider(clientId));
     final clientAsync = ref.watch(selectedClientProvider(clientId));
@@ -27,9 +34,9 @@ class TimelineScreen extends ConsumerWidget {
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
               onRefresh: () async {
-                ref.refresh(clientGoalsProvider(clientId));
-                ref.refresh(clientTouchpointsProvider(clientId));
-                ref.refresh(selectedClientProvider(clientId));
+                ref.invalidate(clientGoalsProvider(clientId));
+                ref.invalidate(clientTouchpointsProvider(clientId));
+                ref.invalidate(selectedClientProvider(clientId));
               },
               child: goalsAsync.when(
                 data: (goals) {

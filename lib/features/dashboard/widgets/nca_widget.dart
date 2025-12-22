@@ -20,7 +20,7 @@ class NcaWidget extends ConsumerWidget {
           children: [
             Row(
               children: [
-                const Text('Recent NCAs', style: TextStyle(fontWeight: FontWeight.w700)),
+                const Text('Recent Prospects/Leads', style: TextStyle(fontWeight: FontWeight.w700)),
                 const Spacer(),
                 TextButton(
                   onPressed: () => context.go('/nca'),
@@ -73,13 +73,78 @@ class _NcaTile extends ConsumerWidget {
               id: 'unknown', name: 'Unknown', age: 0, riskProfile: 'N/A', netWorthHistory: [], events: [], tasks: [],
             ),
           );
-          return Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis);
+          final displayName = entry.clientId.startsWith('system_prospect_client')
+              ? '${entry.prospectName ?? 'Prospect'} (Prospect)'
+              : c.name;
+          return Text(displayName, maxLines: 1, overflow: TextOverflow.ellipsis);
         },
       ),
-      subtitle: Text('${entry.product ?? 'NCA'} • ₹${entry.amount.toStringAsFixed(0)}'),
-      trailing: Text('${entry.date.day}/${entry.date.month}'),
+      subtitle: Text('${entry.product ?? 'Prospects/Leads'} • ₹${entry.amount.toStringAsFixed(0)}'),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('${entry.date.day}/${entry.date.month}'),
+          const SizedBox(width: 8),
+          IconButton(
+            icon: const Icon(Icons.delete, size: 20),
+            color: Colors.red,
+            onPressed: () => _showDeleteConfirmation(context, ref, entry),
+            tooltip: 'Delete Prospects/Leads',
+          ),
+        ],
+      ),
       onTap: () => context.go('/nca'),
     );
+  }
+
+  void _showDeleteConfirmation(BuildContext context, WidgetRef ref, NCA entry) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Row(
+          children: [
+            Icon(Icons.warning, color: Colors.red),
+            SizedBox(width: 12),
+            Text('Delete Prospects/Leads'),
+          ],
+        ),
+        content: Text('Are you sure you want to delete this Prospects/Leads entry?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              Navigator.of(context).pop();
+              await _deleteNca(context, ref, entry);
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            child: const Text('Delete', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _deleteNca(BuildContext context, WidgetRef ref, NCA entry) async {
+    try {
+      final supabaseService = ref.read(supabaseDataServiceProvider);
+      await supabaseService.deleteNCAEntry(entry.id);
+      ref.invalidate(ncaEntriesProvider);
+      
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Prospects/Leads deleted successfully'), backgroundColor: Colors.green),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error deleting Prospects/Leads: $e'), backgroundColor: Colors.red),
+        );
+      }
+    }
   }
 }
 
@@ -93,7 +158,7 @@ class _EmptyState extends StatelessWidget {
         children: const [
           Icon(Icons.inbox, color: Colors.grey),
           SizedBox(height: 8),
-          Text('No NCAs yet', style: TextStyle(color: Colors.grey)),
+          Text('No Prospects/Leads yet', style: TextStyle(color: Colors.grey)),
         ],
       ),
     );

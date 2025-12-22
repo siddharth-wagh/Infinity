@@ -1,0 +1,129 @@
+{
+  "bdd065d8-2cf5-43f8-80a3-b57e209e54a3": {
+    "mfd_id": "bdd065d8-2cf5-43f8-80a3-b57e209e54a3",
+    "first_interaction": "2025-12-02T04:22:14.622810",
+    "last_interaction": "2025-12-02T14:31:46.277862",
+    "total_conversations": 9,
+    "conversation_history": [
+      {
+        "timestamp": "2025-12-02T04:22:16.470048",
+        "user": "I BASICALLY NEED YOU TO CREATE A TASK FOR TOMORROW TO CALL JOHN ABOUT HIS PORTFOLIO AND ALSO MAKE SURE THAT YOU REMIND ME ABOUT INCREASING IT BY 50,000 RUPEES",
+        "shardul": "✅ Task created!\n\n📋 **Call about his portfolio and remind about increasing it by 50,000 rupees** for **John**\n📆 Due: 2025-12-03\n🔥 Priority: Normal\n\n*Shows in Broker Diary Dashboard*",
+        "intent": "create_task",
+        "entities": [
+          "Task For Tomorrow To Call John About His Portfolio And Also Make Sure That You Remind Me About Increasing It By",
+          "Basically Need You To Create"
+        ]
+      },
+      {
+        "timestamp": "2025-12-02T04:37:56.276761",
+        "user": "HELLO, HOW ARE YOU?",
+        "shardul": "Hello! I'm here and ready to assist you with any financial queries or tasks you need help with. How can I assist you today?",
+        "intent": "general_conversation",
+        "entities": [
+          "How Are You"
+        ]
+      },
+      {
+        "timestamp": "2025-12-02T04:38:23.745164",
+        "user": "I NEED YOU TO CREATE A TOUCHPOINT FOR DEVAVRAT KELKAR AND IN THAT TOUCHPOINT I WANT TO MEET HIM TOMORROW AND THE TITLE OF THAT TOUCHPOINT SHOULD BE AUM INCREASE.",
+        "shardul": "✅ Touchpoint created!\n\n📅 **AUM Increase** with **Devavrat Kelkar**\n📆 Date: 2025-12-03\n📞 Type: call\n\n*Shows in Client Profile → Touchpoints & Broker Diary*",
+        "intent": "create_touchpoint",
+        "entities": [
+          "Need You To Create",
+          "Want To Meet Him Tomorrow And The Title Of That Touchpoint Should Be Aum Increase",
+          "Touchpoint For Devavrat Kelkar And In That Touchpoint"
+        ]
+      },
+      {
+        "timestamp": "2025-12-02T04:38:39.282596",
+        "user": "THANK YOU.",
+        "shardul": "You're welcome! If you need any more assistance or have further queries, feel free to ask. I'm here to help!",
+        "intent": "general_conversation",
+        "entities": [
+          "Thank You"
+        ]
+      },
+      {
+        "timestamp": "2025-12-02T14:17:27.410128",
+        "user": "heyy",
+        "shardul": "Hello! How can I assist you today with your financial needs?",
+        "intent": "general_conversation",
+        "entities": []
+      },
+      {
+        "timestamp": "2025-12-02T14:18:30.055211",
+        "user": "I NEED YOU TO CREATE A TASK WHERE YOU REMIND ME TO HAVE A CHAT WITH SHARDUL BHANDE ABOUT INCREASING HIS AUM TO 50 LAKH RUPEES.",
+        "shardul": "✅ Task created!\n\n📋 **Have a chat about increasing AUM to 50 lakh rupees** for **Shardul Bhandé**\n📆 Due: 2025-12-03\n🔥 Priority: Normal\n\n*Shows in Broker Diary Dashboard*",
+        "intent": "create_task",
+        "entities": [
+          "Task Where You Remind Me To Have",
+          "Need You To Create",
+          "Chat With Shardul Bhande About Increasing His Aum To",
+          "Lakh Rupees"
+        ]
+      },
+      {
+        "timestamp": "2025-12-02T14:20:25.446833",
+        "user": "WHAT ARE YOUR INSIGHTS ABOUT THE CLIENT MAHINDRA SHINDE?",
+        "shardul": "I couldn't find a client named 'THE CLIENT MAHINDRA SHINDE'. Please check the name and try again.",
+        "intent": "client_insight",
+        "entities": [
+          "What Are Your Insights About The Client Mahindra Shinde"
+        ]
+      },
+      {
+        "timestamp": "2025-12-02T14:21:17.870460",
+        "user": "ARE YOUR INSIGHTS ABOUT MAHENDRA SHINDE AND WHAT SHOULD I TALK TO HIM IF I WANT TO HAVE A MEETING WITH HIM?",
+        "shardul": "To effectively engage with Mahendra Shinde and ensure a productive meeting, here are specific, actionable recommendations:\n\n### Recommendations:\n\n1. **Research His Financial Goals and Current Portfolio**\n   - **Action**: Review any existing information you have on Mahendra's financial goals, risk tolerance, and current investment portfolio. Identify any gaps or areas for improvement.\n   - **Expected Outcome**: Tailored discussion points that resonate with his financial aspirations, leading to a ",
+        "intent": "recommendation",
+        "entities": [
+          "Talk To Him If",
+          "Want To Have",
+          "Meeting With Him",
+          "Are Your Insights About Mahendra Shinde And What Should"
+        ]
+      },
+      {
+        "timestamp": "2025-12-02T14:31:46.277862",
+        "user": "WANT YOU TO CREATE A TOUCHPOINT FOR SHARDUL VIVEK BHANDE.",
+        "shardul": "✅ Touchpoint created!\n\n📅 **Follow up** with **Shardul Vivek Bhande**\n📆 Date: 2025-12-03\n📞 Type: call\n\n*Shows in Client Profile → Touchpoints & Broker Diary*",
+        "intent": "create_touchpoint",
+        "entities": [
+          "Touchpoint For Shardul Vivek Bhande",
+          "Want You To Create"
+        ]
+      }
+    ],
+    "key_facts": [],
+    "frequently_asked_clients": [
+      "Task For Tomorrow To Call John About His Portfolio And Also Make Sure That You Remind Me About Increasing It By",
+      "Basically Need You To Create",
+      "How Are You",
+      "Need You To Create",
+      "Want To Meet Him Tomorrow And The Title Of That Touchpoint Should Be Aum Increase",
+      "Touchpoint For Devavrat Kelkar And In That Touchpoint",
+      "Thank You",
+      "Task Where You Remind Me To Have",
+      "Chat With Shardul Bhande About Increasing His Aum To",
+      "Lakh Rupees",
+      "What Are Your Insights About The Client Mahindra Shinde",
+      "Talk To Him If",
+      "Want To Have",
+      "Meeting With Him",
+      "Are Your Insights About Mahendra Shinde And What Should",
+      "Touchpoint For Shardul Vivek Bhande",
+      "Want You To Create"
+    ],
+    "preferences": {
+      "language": "en-IN",
+      "response_style": "professional"
+    },
+    "entities_created": {
+      "tasks": 2,
+      "touchpoints": 2,
+      "ebus": 0,
+      "ncas": 0
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../data/models.dart';
+import 'indian_currency_utils.dart';
 
 class LineNetworthChart extends StatelessWidget {
   final List<NetWorthPoint> data;
@@ -178,7 +179,8 @@ class LineNetworthChart extends StatelessWidget {
     } else if (value >= 100000) {
       return '₹${(value / 100000).toStringAsFixed(1)}L';
     } else {
-      return '₹${(value / 1000).toStringAsFixed(0)}K';
+      // Use Indian comma system (no K suffix)
+      return IndianCurrencyUtils.formatCurrencyFull(value);
     }
   }
 }

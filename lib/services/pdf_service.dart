@@ -8,7 +8,7 @@ import '../data/models.dart';
 
 class PdfService {
   // Build the PDF document contents (shared by bytes/file outputs)
-  static pw.Document _buildDocument(Client client, List<Goal> goals, List<Touchpoint> touchpoints, List<UsedTool> tools) {
+  static pw.Document _buildDocument(Client client, List<Goal> goals, List<Touchpoint> touchpoints, List<UsedTool> goalIdentificationTools) {
     final pdf = pw.Document();
     // Load a unicode-capable font from Google Fonts subset hosted by the package
     final baseFont = pw.Font.helvetica();
@@ -28,7 +28,7 @@ class PdfService {
           pw.SizedBox(height: 20),
           _buildTouchpointsSection(touchpoints, baseFont, boldFont),
           pw.SizedBox(height: 20),
-          _buildToolsSection(tools, baseFont, boldFont),
+          _buildToolsSection(goalIdentificationTools, baseFont, boldFont),
         ],
       ),
     );
@@ -36,14 +36,14 @@ class PdfService {
   }
 
   // Get bytes (works across platforms; ideal for web download/share)
-  static Future<Uint8List> generateClientReportBytes(Client client, List<Goal> goals, List<Touchpoint> touchpoints, List<UsedTool> tools) async {
-    final pdf = _buildDocument(client, goals, touchpoints, tools);
+  static Future<Uint8List> generateClientReportBytes(Client client, List<Goal> goals, List<Touchpoint> touchpoints, List<UsedTool> goalIdentificationTools) async {
+    final pdf = _buildDocument(client, goals, touchpoints, goalIdentificationTools);
     return await pdf.save();
   }
 
   // Save to a temporary file (mobile/desktop convenience)
-  static Future<File> generateClientReport(Client client, List<Goal> goals, List<Touchpoint> touchpoints, List<UsedTool> tools) async {
-    final bytes = await generateClientReportBytes(client, goals, touchpoints, tools);
+  static Future<File> generateClientReport(Client client, List<Goal> goals, List<Touchpoint> touchpoints, List<UsedTool> goalIdentificationTools) async {
+    final bytes = await generateClientReportBytes(client, goals, touchpoints, goalIdentificationTools);
     final output = await getTemporaryDirectory();
     final file = File('${output.path}/client_report_${client.id}.pdf');
     await file.writeAsBytes(bytes);
@@ -275,7 +275,7 @@ class PdfService {
                     style: pw.TextStyle(font: bold),
                   ),
                   pw.SizedBox(height: 4),
-                  pw.Text('Type: ${touchpoint.type.name.toUpperCase()}', style: pw.TextStyle(font: base)),
+                  pw.Text('Type: ${touchpoint.type}', style: pw.TextStyle(font: base)),
                   pw.Text('Date: ${DateFormat('dd/MM/yyyy').format(touchpoint.date)}', style: pw.TextStyle(font: base)),
                   pw.Text('Status: ${(touchpoint.status ?? TouchpointStatus.scheduled).name.toUpperCase()}', style: pw.TextStyle(font: base)),
                   if (touchpoint.notes != null && touchpoint.notes!.isNotEmpty)
@@ -288,7 +288,7 @@ class PdfService {
     );
   }
 
-  static pw.Widget _buildToolsSection(List<UsedTool> tools, pw.Font base, pw.Font bold) {
+  static pw.Widget _buildToolsSection(List<UsedTool> goalIdentificationTools, pw.Font base, pw.Font bold) {
     return pw.Container(
       padding: const pw.EdgeInsets.all(16),
       decoration: pw.BoxDecoration(
@@ -299,7 +299,7 @@ class PdfService {
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
           pw.Text(
-            'Tools Used',
+            'Goal Identification Tools Used',
             style: pw.TextStyle(
               font: bold,
               fontSize: 16,
@@ -307,10 +307,10 @@ class PdfService {
             ),
           ),
           pw.SizedBox(height: 12),
-          if (tools.isEmpty)
-            pw.Text('No tools used yet.', style: pw.TextStyle(font: base))
+          if (goalIdentificationTools.isEmpty)
+            pw.Text('No goal identification tools used yet.', style: pw.TextStyle(font: base))
           else
-            ...tools.map((tool) => pw.Container(
+            ...goalIdentificationTools.map((tool) => pw.Container(
               margin: const pw.EdgeInsets.only(bottom: 8),
               padding: const pw.EdgeInsets.all(8),
               decoration: pw.BoxDecoration(
@@ -375,6 +375,14 @@ class PdfService {
         return 'Human Life Value (HLV) Calculator';
       case ToolType.surplus:
         return 'Surplus Calculator';
+      case ToolType.cashSurplus:
+        return 'Cash Surplus Calculator';
+      case ToolType.childEducation:
+        return 'Child Education Calculator';
+      case ToolType.insurance:
+        return 'Insurance Calculator (HLV & MediClaim)';
+      case ToolType.retirement:
+        return 'Retirement Calculator';
       case ToolType.other:
         return 'Other Tool';
     }

@@ -125,7 +125,7 @@ class _NcaEbuScreenState extends ConsumerState<NcaEbuScreen> with SingleTickerPr
                 const SizedBox(height: 24),
                 ElevatedButton.icon(
                   icon: const Icon(Icons.add),
-                  label: const Text('Add NCA Entry'),
+                  label: const Text('Add Prospect Entry'),
                   onPressed: () {
                     setState(() {
                       _selectedEntry = null;

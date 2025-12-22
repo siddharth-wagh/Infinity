@@ -31,6 +31,17 @@
 
   <title>advisor_360</title>
   <link rel="manifest" href="manifest.json">
+  
+  <!-- Model Viewer for 3D avatars -->
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.3.0/model-viewer.min.js"></script>
+
+  <!-- Export libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-LEd27K9O0KbFtCfQ3kQ+Abs83gKuOAlr+szXdTWAn4V/z49XxhZOKhHvA9JbFzDWm360qW27gGzPxXo2VpMcHQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.1/jspdf.plugin.autotable.min.js" integrity="sha512-mwI4xnPgXK9KmS4Q/2Ah7jpTzvP1QC5rm59pBoakjn+YsjRxPgCJG6DNiyah6eW6hoChm/KwHdzrBidh+jAoTQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js" integrity="sha512-2CKr9cb14inG22TiKJ4X4dtxTulZnkjSpwD9r0ppmrCuZfmGKTpVk4pn6iPhiW9SkUvL7h7mfa9Akg1JfpCwRw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.min.js" integrity="sha512-fhpS5x2Uyu6Tn91doUyeKVO6NzDTNASeFoTnTHESjqr95tdQU42FV1Kq0MBR6RPtSQpu5FZ2Y4wV+3APdmVBzQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+  <script src="export_helpers.js"></script>
 </head>
 <body>
   <script src="flutter_bootstrap.js" async></script>

@@ -6,12 +6,16 @@ class InfographicTimelineItem {
   final String description;
   final IconData icon;
   final Color color;
+  final VoidCallback? onTap;
+  final String? iconString; // Emoji icon string (e.g., "🎒", "🏫", "🎓", "🎯")
   InfographicTimelineItem({
     required this.date,
     required this.title,
     required this.description,
     required this.icon,
     required this.color,
+    this.onTap,
+    this.iconString,
   });
 }
 
@@ -148,7 +152,7 @@ class _RowBlock extends StatelessWidget {
       final item = items[i];
       final isGlobalFirst = globalStartIndex + i == 0;
       final isGlobalLast = globalStartIndex + i == totalCount - 1;
-      final radius = isGlobalFirst || isGlobalLast ? 14.0 : 10.0;
+      final radius = isGlobalFirst || isGlobalLast ? 18.0 : 14.0;
       final center = centers[i];
 
       // Year label above the first item of a new year
@@ -161,7 +165,7 @@ class _RowBlock extends StatelessWidget {
         ));
       }
 
-      // Node with icon
+      // Node with icon (emoji or Material icon)
       children.add(Positioned(
         left: center.dx - radius,
         top: (_connectorHeight / 2) - radius,
@@ -175,7 +179,14 @@ class _RowBlock extends StatelessWidget {
               BoxShadow(color: item.color.withOpacity(0.28), blurRadius: 6, offset: const Offset(0, 2)),
             ],
           ),
-          child: Icon(item.icon, size: radius - 4, color: Colors.white),
+          child: item.iconString != null
+              ? Center(
+                  child: Text(
+                    item.iconString!,
+                    style: TextStyle(fontSize: radius + 2),
+                  ),
+                )
+              : Icon(item.icon, size: radius + 2, color: Colors.white),
         ),
       ));
     }
@@ -249,33 +260,44 @@ class _ItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(_RowBlock._cardPadding),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.black.withOpacity(0.05)),
-        boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 6, offset: const Offset(0, 1)),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            item.title,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: item.color),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            item.description,
-            style: Theme.of(context).textTheme.bodySmall,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
+    return GestureDetector(
+      onTap: item.onTap,
+      child: Container(
+        padding: const EdgeInsets.all(_RowBlock._cardPadding),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: Colors.black.withOpacity(0.05)),
+          boxShadow: [
+            BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 6, offset: const Offset(0, 1)),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              item.title,
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: item.color),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              item.description,
+              style: Theme.of(context).textTheme.bodySmall,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            if (item.onTap != null) ...[
+              const SizedBox(height: 4),
+              Icon(
+                Icons.touch_app,
+                size: 12,
+                color: item.color.withOpacity(0.6),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -299,6 +321,8 @@ class _YearChip extends StatelessWidget {
     );
   }
 }
+
+
 
 
 

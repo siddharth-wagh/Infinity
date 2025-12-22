@@ -20,6 +20,9 @@ class MockFirestoreService extends FirestoreService {
     final List<dynamic> list = json.decode(jsonString);
     _cachedClients = list.map((e) {
       final c = Client.fromJson(e);
+      final zeroSipFlag = c.zeroSip ?? ((c.sipAmount ?? 0) <= 0);
+      final zeroAumFlag = c.zeroAum ?? ((c.aum ?? 0) <= 0);
+      final noGoalsFlag = c.noGoals ?? (c.goals == null || c.goals!.isEmpty);
       // Enrich with realistic demo PII if missing
       return c.copyWith(
         email: c.email ?? '${c.name.toLowerCase().split(' ').first}@demo.mail',
@@ -34,6 +37,9 @@ class MockFirestoreService extends FirestoreService {
         sourcedBy: c.sourcedBy ?? 'Team A',
         hlv: c.hlv ?? 5000000,
         mediclaimNeed: c.mediclaimNeed ?? 2000000,
+        zeroSip: zeroSipFlag,
+        zeroAum: zeroAumFlag,
+        noGoals: noGoalsFlag,
       );
     }).toList();
 
@@ -66,7 +72,12 @@ class MockFirestoreService extends FirestoreService {
   Future<String> addClient(Client client) async {
     await _ensureLoaded();
     final id = 'client_${DateTime.now().millisecondsSinceEpoch}';
-    final created = client.copyWith(id: id);
+    final created = client.copyWith(
+      id: id,
+      zeroSip: client.zeroSip ?? ((client.sipAmount ?? 0) <= 0),
+      zeroAum: client.zeroAum ?? ((client.aum ?? 0) <= 0),
+      noGoals: client.noGoals ?? (client.goals == null || client.goals!.isEmpty),
+    );
     _cachedClients!.add(created);
     // Seed empty related collections for the new client
     _goalsByClient.putIfAbsent(id, () => []);
@@ -80,7 +91,11 @@ class MockFirestoreService extends FirestoreService {
     await _ensureLoaded();
     final idx = _cachedClients!.indexWhere((c) => c.id == client.id);
     if (idx != -1) {
-      _cachedClients![idx] = client;
+      _cachedClients![idx] = client.copyWith(
+        zeroSip: client.zeroSip ?? ((client.sipAmount ?? 0) <= 0),
+        zeroAum: client.zeroAum ?? ((client.aum ?? 0) <= 0),
+        noGoals: client.noGoals ?? (client.goals == null || client.goals!.isEmpty),
+      );
     }
   }
 
@@ -271,7 +286,7 @@ class MockFirestoreService extends FirestoreService {
   Future<List<Newsletter>> getNewsletters() async => [];
 
   @override
-  Future<String> addNewsletter(Newsletter newsletter) async => 'mock_newsletter';
+  Future<String> addNewsletter(Newsletter newsletter) async => 'mock_newsletter_id';
 
   @override
   Future<void> updateNewsletter(Newsletter newsletter) async {}
@@ -307,6 +322,7 @@ class MockFirestoreService extends FirestoreService {
     goals.add(
       Goal(
         id: 'g_${client.id}_ret',
+        clientId: client.id,
         name: 'Retirement Corpus',
         type: GoalType.retirement,
         targetDate: DateTime(now.year + yearsToRetirement, now.month, now.day),
@@ -323,6 +339,7 @@ class MockFirestoreService extends FirestoreService {
       goals.add(
         Goal(
           id: 'g_${client.id}_car',
+          clientId: client.id,
           name: 'Car Upgrade',
           type: GoalType.car,
           targetDate: DateTime(now.year + 1 + (seed % 3), now.month, now.day),
@@ -339,6 +356,7 @@ class MockFirestoreService extends FirestoreService {
       goals.add(
         Goal(
           id: 'g_${client.id}_house',
+          clientId: client.id,
           name: 'New Home',
           type: GoalType.house,
           targetDate: DateTime(now.year + 3 + (seed % 4), now.month, now.day),
@@ -368,6 +386,7 @@ class MockFirestoreService extends FirestoreService {
       goals.add(
         Goal(
           id: 'g_${client.id}_edu',
+          clientId: client.id,
           name: 'Child Education of $childName',
           type: GoalType.education,
           targetDate: DateTime(now.year + horizon, now.month, now.day),
@@ -385,6 +404,7 @@ class MockFirestoreService extends FirestoreService {
       goals.add(
         Goal(
           id: 'g_${client.id}_vac',
+          clientId: client.id,
           name: 'Family Vacation',
           type: GoalType.vacation,
           targetDate: DateTime(now.year + 2, now.month, now.day),
@@ -408,19 +428,23 @@ class MockFirestoreService extends FirestoreService {
     return [
       Touchpoint(
         id: 'tp_${client.id}_1',
+        clientId: client.id,
         title: 'Review Meeting',
         date: now.add(const Duration(days: 7)),
-        type: TouchpointType.review,
+        type: 'meeting',
         notes: 'Discuss rebalancing and SIP updates',
         status: TouchpointStatus.scheduled,
+        tags: ['review', 'rebalancing'],
       ),
       Touchpoint(
         id: 'tp_${client.id}_2',
+        clientId: client.id,
         title: 'Phone Check-in',
         date: now.subtract(const Duration(days: 10)),
-        type: TouchpointType.call,
+        type: 'call',
         notes: 'Shared performance summary',
         status: TouchpointStatus.completed,
+        tags: ['check-in', 'performance'],
       ),
     ];
   }
@@ -430,6 +454,7 @@ class MockFirestoreService extends FirestoreService {
     return [
       UsedTool(
         id: 'tool_${client.id}_1',
+        clientId: client.id,
         type: ToolType.risk,
         date: now.subtract(const Duration(days: 30)),
         notes: 'Risk profile assessed as ${client.riskProfile}',

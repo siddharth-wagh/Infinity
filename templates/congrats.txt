@@ -1,0 +1,96 @@
+🎯 Congratulations, {{ contact.name }}! 🚀
+
+Your financial journey is truly inspiring! You're doing exceptionally well and I'm proud to be part of your success story.
+
+{% if highlight %}
+Special mention: {{ highlight }}
+{% endif %}
+
+Keep up the excellent work! Remember, consistency is the key to long-term wealth creation.
+
+Best regards,
+{{ advisor_name }}
+Financial Advisor
+
+---
+This message was sent automatically. To opt-out, reply STOP.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

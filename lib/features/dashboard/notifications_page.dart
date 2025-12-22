@@ -95,7 +95,7 @@ class NotificationsPage extends ConsumerWidget {
                       trailing: n.isRead ? null : const Icon(Icons.circle, size: 10, color: Colors.red),
                       onTap: () {
                         ref.read(notificationsProvider.notifier).markRead(n.id);
-                        context.go('/nca-ebu-selection');
+                        context.go('/dashboard');
                       },
                     );
                   },
